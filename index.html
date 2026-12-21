@@ -7,6 +7,7 @@
     <!-- NOTE: Keep '67b3ba5c.jpeg' in the exact same folder as index.html when uploading to GitHub -->
     <link rel="icon" type="image/jpeg" href="67b3ba5c.jpeg">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -383,7 +384,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="btn-glossy btn-primary-white w-full py-4 text-sm">
+                    <button type="submit" id="submitAppBtn" class="btn-glossy btn-primary-white w-full py-4 text-sm">
                         SUBMIT APPLICATION
                     </button>
                 </form>
@@ -495,11 +496,14 @@
                 <!-- Header -->
                 <div class="glossy-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-400 mb-1">● Authenticated Session</span>
+                        <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-400 mb-1">● Live Cloud Sync</span>
                         <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Admin Control Panel</h2>
                         <p class="text-xs text-zinc-400 mt-1">Manage countries, voting schedule, applications, and official headshots.</p>
                     </div>
-                    <button onclick="adminLogout()" class="btn-glossy text-xs px-5 py-2.5 self-start sm:self-center">Logout</button>
+                    <div class="flex flex-wrap gap-2 self-start sm:self-center">
+                        <button type="button" onclick="syncAllFromSupabase(true)" class="btn-glossy text-xs px-4 py-2.5">Refresh</button>
+                        <button type="button" onclick="adminLogout()" class="btn-glossy text-xs px-5 py-2.5">Logout</button>
+                    </div>
                 </div>
 
                 <!-- Controls Grid: Add Country + Voting Settings -->
@@ -567,18 +571,22 @@
 
     <script>
         /* =========================================================
-           STATE & STORAGE KEYS
+           SUPABASE CONFIG & CLIENT
         ========================================================= */
+        const SUPABASE_URL = 'https://zyhgfbtxxivhasguixpy.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_52s2qAhTmWoXHZBpW5mQPw_EplTWNgi';
+        const HEADSHOTS_BUCKET = 'mrue-headshots';
+
+        const sb = window.supabase
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+            : null;
+
         const STORAGE_KEYS = {
-            COUNTRIES: 'mrue_countries_v1',
-            APPLICATIONS: 'mrue_applications_v1',
-            VOTING_CLOSE: 'mrue_voting_close_v1',
             LAST_VOTE_TS: 'mrue_last_vote_ts_v1',
             ADMIN_SESSION: 'mrue_admin_session_v1',
             ADMIN_PASS: 'mrue_admin_pass_v1'
         };
 
-        // Authorized admin email check (kept strictly in JS, never displayed in UI)
         const AUTHORIZED_ADMIN_EMAIL = 'g47608079@gmail.com';
         const ONE_HOUR_MS = 60 * 60 * 1000;
 
@@ -586,25 +594,28 @@
         let applications = [];
         let votingCloseTime = '';
         let selectedCountry = '';
+        let currentAppImageFile = null;
         let currentAppImageDataUrl = '';
         let currentAppImageFileName = '';
         let adminAuthMode = 'login';
         let toastTimer = null;
+        let realtimeChannel = null;
 
         /* =========================================================
-           INITIALIZATION
+           INITIALIZATION & REALTIME SYNC
         ========================================================= */
-        function initApp() {
+        async function initApp() {
             generateStarfield();
-            loadStateFromStorage();
             bindFilePreview();
-            renderAll();
             startTimers();
 
-            // Check existing admin session
             if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') {
-                showAdminDashboard(true);
+                document.getElementById('adminLoginView').classList.add('hidden');
+                document.getElementById('adminDashboardView').classList.remove('hidden');
             }
+
+            await syncAllFromSupabase(false);
+            setupRealtimeSubscriptions();
         }
 
         function generateStarfield() {
@@ -624,44 +635,100 @@
             }
         }
 
-        function loadStateFromStorage() {
+        async function syncAllFromSupabase(notify = false) {
+            if (!sb) {
+                showToast('Supabase Missing', 'Supabase JS client failed to load.', 'error');
+                return;
+            }
+
             try {
-                const savedCountries = JSON.parse(localStorage.getItem(STORAGE_KEYS.COUNTRIES));
-                if (Array.isArray(savedCountries) && savedCountries.length > 0) {
-                    countries = savedCountries;
-                } else {
-                    countries = [
-                        { name: 'PHILIPPINES', takenBy: null },
-                        { name: 'USA', takenBy: null },
-                        { name: 'THAILAND', takenBy: null }
+                const [cRes, aRes, sRes] = await Promise.all([
+                    sb.from('countries').select('*').order('name', { ascending: true }),
+                    sb.from('applications').select('*').order('applicant_number', { ascending: true }),
+                    sb.from('portal_settings').select('*').eq('id', 1).maybeSingle()
+                ]);
+
+                if (cRes.error) throw cRes.error;
+                if (aRes.error) throw aRes.error;
+                if (sRes.error) throw sRes.error;
+
+                countries = (cRes.data || []).map(row => ({
+                    id: row.id,
+                    name: String(row.name || '').toUpperCase(),
+                    takenBy: row.taken_by ?? null
+                }));
+
+                if (countries.length === 0) {
+                    const defaults = [
+                        { name: 'PHILIPPINES', taken_by: null },
+                        { name: 'USA', taken_by: null },
+                        { name: 'THAILAND', taken_by: null }
                     ];
-                    saveCountries();
+                    const { data: seeded, error: seedErr } = await sb
+                        .from('countries')
+                        .upsert(defaults, { onConflict: 'name' })
+                        .select();
+                    if (!seedErr && Array.isArray(seeded)) {
+                        countries = seeded.map(row => ({
+                            id: row.id,
+                            name: String(row.name || '').toUpperCase(),
+                            takenBy: row.taken_by ?? null
+                        }));
+                    }
                 }
 
-                const savedApps = JSON.parse(localStorage.getItem(STORAGE_KEYS.APPLICATIONS));
-                applications = Array.isArray(savedApps) ? savedApps : [];
+                applications = (aRes.data || []).map((row, idx) => ({
+                    id: row.id,
+                    number: row.applicant_number ?? (idx + 1),
+                    discord: row.discord_user || '',
+                    roblox: row.roblox_user || '',
+                    email: row.email || '',
+                    country: String(row.country || '').toUpperCase(),
+                    rpName: row.rp_name || '',
+                    pictureUrl: row.picture_url || '',
+                    pictureFileName: row.picture_file_name || 'uploaded-image',
+                    headshotPublished: Boolean(row.headshot_published),
+                    headshotUrl: row.headshot_url || row.picture_url || '',
+                    votes: Number(row.votes || 0),
+                    submittedAt: row.created_at || ''
+                }));
 
-                votingCloseTime = localStorage.getItem(STORAGE_KEYS.VOTING_CLOSE) || '';
+                const closeIso = sRes.data?.voting_close_at || '';
+                votingCloseTime = closeIso ? toLocalDatetimeInputValue(closeIso) : '';
                 if (votingCloseTime) {
                     document.getElementById('votingCloseTimeInput').value = votingCloseTime;
                 }
+
+                if (selectedCountry && countries.some(c => c.name === selectedCountry && c.takenBy)) {
+                    selectedCountry = '';
+                }
+
+                renderAll();
+                updateTimers();
+                if (notify) showToast('Synced', 'Latest cloud data loaded from Supabase.', 'success');
             } catch (err) {
-                console.error('Failed to load state:', err);
-                countries = [
-                    { name: 'PHILIPPINES', takenBy: null },
-                    { name: 'USA', takenBy: null },
-                    { name: 'THAILAND', takenBy: null }
-                ];
-                applications = [];
+                console.error('Supabase sync error:', err);
+                showToast('Sync Error', err.message || 'Could not load data from Supabase.', 'error');
             }
         }
 
-        function saveCountries() {
-            localStorage.setItem(STORAGE_KEYS.COUNTRIES, JSON.stringify(countries));
+        function setupRealtimeSubscriptions() {
+            if (!sb || realtimeChannel) return;
+
+            realtimeChannel = sb
+                .channel('mrue-portal-live')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'countries' }, () => syncAllFromSupabase(false))
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, () => syncAllFromSupabase(false))
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_settings' }, () => syncAllFromSupabase(false))
+                .subscribe();
         }
 
-        function saveApplications() {
-            localStorage.setItem(STORAGE_KEYS.APPLICATIONS, JSON.stringify(applications));
+        function toLocalDatetimeInputValue(isoString) {
+            const d = new Date(isoString);
+            if (isNaN(d.getTime())) return '';
+            const offset = d.getTimezoneOffset();
+            const local = new Date(d.getTime() - offset * 60000);
+            return local.toISOString().slice(0, 16);
         }
 
         /* =========================================================
@@ -693,11 +760,32 @@
 
             banner.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(hideToast, 4200);
+            toastTimer = setTimeout(hideToast, 4500);
         }
 
         function hideToast() {
             document.getElementById('toastBanner').classList.add('hidden');
+        }
+
+        /* =========================================================
+           STORAGE UPLOAD HELPER
+        ========================================================= */
+        async function uploadImageToBucket(file, prefix = 'candidate') {
+            const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const filePath = `${prefix}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+            const { error: uploadErr } = await sb.storage
+                .from(HEADSHOTS_BUCKET)
+                .upload(filePath, file, {
+                    cacheControl: '3600',
+                    upsert: false,
+                    contentType: file.type || 'image/jpeg'
+                });
+
+            if (uploadErr) throw uploadErr;
+
+            const { data } = sb.storage.from(HEADSHOTS_BUCKET).getPublicUrl(filePath);
+            return data.publicUrl;
         }
 
         /* =========================================================
@@ -708,11 +796,13 @@
             input.addEventListener('change', (e) => {
                 const file = e.target.files[0];
                 if (!file) {
+                    currentAppImageFile = null;
                     currentAppImageDataUrl = '';
                     currentAppImageFileName = '';
                     document.getElementById('appImagePreviewWrap').classList.add('hidden');
                     return;
                 }
+                currentAppImageFile = file;
                 currentAppImageFileName = file.name;
                 const reader = new FileReader();
                 reader.onload = (ev) => {
@@ -758,8 +848,11 @@
             renderCountryButtons();
         }
 
-        function handleApplicationSubmit(e) {
+        async function handleApplicationSubmit(e) {
             e.preventDefault();
+            if (!sb) return;
+
+            const submitBtn = document.getElementById('submitAppBtn');
             const discord = document.getElementById('discordUser').value.trim();
             const roblox = document.getElementById('robloxUser').value.trim();
             const email = document.getElementById('emailUser').value.trim();
@@ -779,54 +872,76 @@
                 return;
             }
 
-            if (!currentAppImageDataUrl) {
+            if (!currentAppImageFile) {
                 showToast('Picture Required', 'Please upload a profile picture file.', 'error');
                 return;
             }
 
-            const nextNumber = applications.length + 1;
-            const newApp = {
-                id: 'app_' + Date.now(),
-                number: nextNumber,
-                discord,
-                roblox,
-                email,
-                country: selectedCountry,
-                rpName,
-                pictureDataUrl: currentAppImageDataUrl,
-                pictureFileName: currentAppImageFileName,
-                headshotPublished: false,
-                headshotDataUrl: currentAppImageDataUrl,
-                votes: 0,
-                submittedAt: new Date().toISOString()
-            };
-
-            applications.push(newApp);
-            countryObj.takenBy = nextNumber;
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'UPLOADING...';
 
             try {
-                saveApplications();
-                saveCountries();
+                const { data: latestCountry, error: checkErr } = await sb
+                    .from('countries')
+                    .select('name, taken_by')
+                    .eq('name', selectedCountry)
+                    .single();
+                if (checkErr) throw checkErr;
+                if (latestCountry.taken_by) {
+                    throw new Error('That country was just claimed by another applicant.');
+                }
+
+                const publicUrl = await uploadImageToBucket(currentAppImageFile, 'applications');
+
+                const { data: maxRows } = await sb
+                    .from('applications')
+                    .select('applicant_number')
+                    .order('applicant_number', { ascending: false })
+                    .limit(1);
+
+                const nextNumber = (maxRows && maxRows[0]?.applicant_number ? Number(maxRows[0].applicant_number) : 0) + 1;
+
+                const { error: insertErr } = await sb.from('applications').insert({
+                    applicant_number: nextNumber,
+                    discord_user: discord,
+                    roblox_user: roblox,
+                    email,
+                    country: selectedCountry,
+                    rp_name: rpName,
+                    picture_url: publicUrl,
+                    picture_file_name: currentAppImageFileName,
+                    headshot_published: false,
+                    headshot_url: publicUrl,
+                    votes: 0
+                });
+                if (insertErr) throw insertErr;
+
+                const { error: claimErr } = await sb
+                    .from('countries')
+                    .update({ taken_by: nextNumber })
+                    .eq('name', selectedCountry);
+                if (claimErr) throw claimErr;
+
+                document.getElementById('applicationForm').reset();
+                document.getElementById('appImagePreviewWrap').classList.add('hidden');
+                const claimedCountry = selectedCountry;
+                selectedCountry = '';
+                currentAppImageFile = null;
+                currentAppImageDataUrl = '';
+                currentAppImageFileName = '';
+
+                document.getElementById('appSuccessDetail').textContent = `Registered as Applicant #${nextNumber} representing ${claimedCountry} (${rpName}).`;
+                document.getElementById('appSuccessBanner').classList.remove('hidden');
+                showToast('Submitted!', `Applicant #${nextNumber} saved to Supabase.`, 'success');
+
+                await syncAllFromSupabase(false);
             } catch (err) {
-                applications.pop();
-                countryObj.takenBy = null;
-                showToast('Storage Full', 'The uploaded image is too large for browser storage. Try a smaller image.', 'error');
-                return;
+                console.error('Submit error:', err);
+                showToast('Upload Failed', err.message || 'Could not submit application.', 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'SUBMIT APPLICATION';
             }
-
-            // Reset form
-            document.getElementById('applicationForm').reset();
-            document.getElementById('appImagePreviewWrap').classList.add('hidden');
-            selectedCountry = '';
-            currentAppImageDataUrl = '';
-            currentAppImageFileName = '';
-
-            // Confirmation banner
-            document.getElementById('appSuccessDetail').textContent = `Registered as Applicant #${nextNumber} representing ${newApp.country} (${newApp.rpName}).`;
-            document.getElementById('appSuccessBanner').classList.remove('hidden');
-            showToast('Submitted!', `Applicant #${nextNumber} saved successfully.`, 'success');
-
-            renderAll();
         }
 
         /* =========================================================
@@ -849,7 +964,7 @@
                 card.className = 'glossy-subcard overflow-hidden flex flex-col';
                 card.innerHTML = `
                     <div class="relative aspect-[4/5] bg-black overflow-hidden">
-                        <img src="${app.headshotDataUrl || app.pictureDataUrl}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
+                        <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
                         <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/95 via-black/40 to-transparent"></div>
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/75 border border-white/20 text-white backdrop-blur-md">
                             ${escapeHtml(app.country)}
@@ -897,7 +1012,7 @@
                 const btnLabel = closed ? 'VOTING CLOSED' : (cooldownRemaining > 0 ? 'COOLDOWN ACTIVE' : 'VOTE NOW');
                 card.innerHTML = `
                     <div class="relative aspect-[4/5] bg-black overflow-hidden">
-                        <img src="${app.headshotDataUrl || app.pictureDataUrl}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
+                        <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/75 border border-white/20 text-white backdrop-blur-md">
                             ${escapeHtml(app.country)}
                         </span>
@@ -910,7 +1025,7 @@
                             <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">${escapeHtml(app.country)}</p>
                             <h3 class="text-base font-bold text-white mt-0.5">${escapeHtml(app.rpName)}</h3>
                         </div>
-                        <button type="button" onclick="castVote('${app.id}')" class="btn-glossy btn-primary-white w-full text-xs py-3" ${disableVotes ? 'disabled' : ''}>
+                        <button type="button" onclick="castVote('${escapeJs(app.id)}')" class="btn-glossy btn-primary-white w-full text-xs py-3" ${disableVotes ? 'disabled' : ''}>
                             ${btnLabel}
                         </button>
                     </div>
@@ -919,7 +1034,8 @@
             });
         }
 
-        function castVote(appId) {
+        async function castVote(appId) {
+            if (!sb) return;
             if (isVotingClosed()) {
                 showToast('Voting Closed', 'The voting period has ended.', 'error');
                 return;
@@ -930,16 +1046,26 @@
                 return;
             }
 
-            const app = applications.find(a => a.id === appId);
+            const app = applications.find(a => String(a.id) === String(appId));
             if (!app) return;
 
-            app.votes += 1;
-            localStorage.setItem(STORAGE_KEYS.LAST_VOTE_TS, String(Date.now()));
-            saveApplications();
+            try {
+                const { error: rpcErr } = await sb.rpc('increment_vote', { app_id: app.id });
+                if (rpcErr) {
+                    const { error: updErr } = await sb
+                        .from('applications')
+                        .update({ votes: Number(app.votes || 0) + 1 })
+                        .eq('id', app.id);
+                    if (updErr) throw updErr;
+                }
 
-            showToast('Vote Recorded', `You voted for ${app.rpName} (${app.country}). Next vote available in 1 hour.`, 'success');
-            updateTimers();
-            renderVotings();
+                localStorage.setItem(STORAGE_KEYS.LAST_VOTE_TS, String(Date.now()));
+                showToast('Vote Recorded', `You voted for ${app.rpName} (${app.country}). Next vote available in 1 hour.`, 'success');
+                await syncAllFromSupabase(false);
+            } catch (err) {
+                console.error('Vote error:', err);
+                showToast('Vote Failed', err.message || 'Could not record vote.', 'error');
+            }
         }
 
         /* =========================================================
@@ -951,7 +1077,6 @@
         }
 
         function updateTimers() {
-            // Voting Close Countdown
             const closeEl = document.getElementById('votingCloseCountdown');
             if (!votingCloseTime) {
                 closeEl.textContent = 'No Close Time Set';
@@ -971,7 +1096,6 @@
                 }
             }
 
-            // 1-Hour Cooldown Timer
             const cooldownBox = document.getElementById('cooldownBox');
             const cooldownText = document.getElementById('voteCooldownTimer');
             const rem = getRemainingCooldownMs();
@@ -1072,61 +1196,81 @@
             showToast('Logged Out', 'Admin session ended.', 'info');
         }
 
-        function addCountries() {
+        async function addCountries() {
+            if (!sb) return;
             const input = document.getElementById('newCountryInput');
             const raw = input.value.trim();
             if (!raw) return;
 
             const parts = raw.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
-            let added = 0;
+            const rows = parts
+                .filter(name => !countries.some(c => c.name === name))
+                .map(name => ({ name, taken_by: null }));
 
-            parts.forEach(name => {
-                if (!countries.some(c => c.name === name)) {
-                    countries.push({ name, takenBy: null });
-                    added++;
-                }
-            });
-
-            if (added > 0) {
-                saveCountries();
-                input.value = '';
-                showToast('Countries Updated', `Added ${added} new country option(s).`, 'success');
-                renderAll();
-            } else {
+            if (rows.length === 0) {
                 showToast('Already Exists', 'Those countries are already in the list.', 'info');
+                return;
+            }
+
+            try {
+                const { error } = await sb.from('countries').insert(rows);
+                if (error) throw error;
+                input.value = '';
+                showToast('Countries Updated', `Added ${rows.length} new country option(s).`, 'success');
+                await syncAllFromSupabase(false);
+            } catch (err) {
+                showToast('Error', err.message || 'Could not add country.', 'error');
             }
         }
 
-        function releaseCountry(name) {
-            const c = countries.find(item => item.name === name);
-            if (c) {
-                c.takenBy = null;
-                saveCountries();
-                renderAll();
+        async function releaseCountry(name) {
+            if (!sb) return;
+            try {
+                const { error } = await sb.from('countries').update({ taken_by: null }).eq('name', name);
+                if (error) throw error;
                 showToast('Country Released', `${name} is now available again.`, 'info');
+                await syncAllFromSupabase(false);
+            } catch (err) {
+                showToast('Error', err.message || 'Could not release country.', 'error');
             }
         }
 
-        function removeCountry(name) {
-            countries = countries.filter(item => item.name !== name);
-            if (selectedCountry === name) selectedCountry = '';
-            saveCountries();
-            renderAll();
-            showToast('Country Removed', `${name} removed from list.`, 'info');
+        async function removeCountry(name) {
+            if (!sb) return;
+            try {
+                const { error } = await sb.from('countries').delete().eq('name', name);
+                if (error) throw error;
+                if (selectedCountry === name) selectedCountry = '';
+                showToast('Country Removed', `${name} removed from list.`, 'info');
+                await syncAllFromSupabase(false);
+            } catch (err) {
+                showToast('Error', err.message || 'Could not remove country.', 'error');
+            }
         }
 
-        function saveVotingCloseTime() {
+        async function saveVotingCloseTime() {
+            if (!sb) return;
             const val = document.getElementById('votingCloseTimeInput').value;
             if (!val) {
                 showToast('Select Date & Time', 'Please choose a valid closing date and time.', 'error');
                 return;
             }
-            votingCloseTime = val;
-            localStorage.setItem(STORAGE_KEYS.VOTING_CLOSE, votingCloseTime);
-            renderAdminVotingTime();
-            updateTimers();
-            renderVotings();
-            showToast('Voting Time Saved', 'Live countdown updated in the VOTINGS tab.', 'success');
+
+            try {
+                const isoVal = new Date(val).toISOString();
+                const { error } = await sb
+                    .from('portal_settings')
+                    .upsert({ id: 1, voting_close_at: isoVal }, { onConflict: 'id' });
+                if (error) throw error;
+
+                votingCloseTime = val;
+                renderAdminVotingTime();
+                updateTimers();
+                renderVotings();
+                showToast('Voting Time Saved', 'Live countdown updated in Supabase.', 'success');
+            } catch (err) {
+                showToast('Error', err.message || 'Could not save voting time.', 'error');
+            }
         }
 
         function renderAdminVotingTime() {
@@ -1145,7 +1289,6 @@
         function renderAdminPanel() {
             renderAdminVotingTime();
 
-            // Countries list
             const cList = document.getElementById('adminCountriesList');
             cList.innerHTML = '';
             countries.forEach(c => {
@@ -1166,7 +1309,6 @@
                 cList.appendChild(row);
             });
 
-            // Applicants list
             const aList = document.getElementById('adminApplicantsList');
             const aEmpty = document.getElementById('adminApplicantsEmpty');
             document.getElementById('adminApplicantCountBadge').textContent = `${applications.length} ${applications.length === 1 ? 'Applicant' : 'Applicants'}`;
@@ -1184,7 +1326,7 @@
                 card.innerHTML = `
                     <div class="w-full md:w-44 shrink-0">
                         <div class="aspect-[4/5] rounded-xl overflow-hidden bg-black border border-white/15">
-                            <img src="${app.headshotDataUrl || app.pictureDataUrl}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
+                            <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
                         </div>
                         <p class="text-[10px] text-zinc-500 truncate mt-2 text-center">${escapeHtml(app.pictureFileName || 'uploaded-image')}</p>
                     </div>
@@ -1224,13 +1366,13 @@
                         <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <label class="text-[11px] text-zinc-400 cursor-pointer hover:text-white transition">
                                 Replace Headshot File:
-                                <input type="file" accept=".png,.jpg,.jpeg,.webp" onchange="replaceApplicantHeadshot('${app.id}', event)" class="block mt-1 text-[11px] text-zinc-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-white/15 file:text-white hover:file:bg-white/25">
+                                <input type="file" accept=".png,.jpg,.jpeg,.webp" onchange="replaceApplicantHeadshot('${escapeJs(app.id)}', event)" class="block mt-1 text-[11px] text-zinc-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-white/15 file:text-white hover:file:bg-white/25">
                             </label>
                             <div class="flex flex-wrap gap-2">
-                                <button type="button" onclick="togglePublishHeadshot('${app.id}', true)" class="btn-glossy btn-primary-white text-xs px-4 py-2.5">
+                                <button type="button" onclick="togglePublishHeadshot('${escapeJs(app.id)}', true)" class="btn-glossy btn-primary-white text-xs px-4 py-2.5">
                                     ${app.headshotPublished ? 'UPDATE HEADSHOT' : 'UPLOAD HEADSHOT'}
                                 </button>
-                                ${app.headshotPublished ? `<button type="button" onclick="togglePublishHeadshot('${app.id}', false)" class="btn-glossy text-xs px-4 py-2.5">Unpublish</button>` : ''}
+                                ${app.headshotPublished ? `<button type="button" onclick="togglePublishHeadshot('${escapeJs(app.id)}', false)" class="btn-glossy text-xs px-4 py-2.5">Unpublish</button>` : ''}
                             </div>
                         </div>
                     </div>
@@ -1239,38 +1381,56 @@
             });
         }
 
-        function replaceApplicantHeadshot(appId, event) {
+        async function replaceApplicantHeadshot(appId, event) {
+            if (!sb) return;
             const file = event.target.files[0];
             if (!file) return;
-            const app = applications.find(a => a.id === appId);
+            const app = applications.find(a => String(a.id) === String(appId));
             if (!app) return;
 
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-                app.headshotDataUrl = ev.target.result;
-                app.pictureFileName = file.name;
-                saveApplications();
-                renderAll();
+            try {
+                showToast('Uploading...', 'Replacing official headshot in Supabase Storage.', 'info');
+                const publicUrl = await uploadImageToBucket(file, 'headshots');
+
+                const { error } = await sb
+                    .from('applications')
+                    .update({
+                        headshot_url: publicUrl,
+                        picture_file_name: file.name
+                    })
+                    .eq('id', app.id);
+                if (error) throw error;
+
                 showToast('Headshot Replaced', `Updated image for Applicant #${app.number}.`, 'success');
-            };
-            reader.readAsDataURL(file);
+                await syncAllFromSupabase(false);
+            } catch (err) {
+                showToast('Upload Failed', err.message || 'Could not replace headshot.', 'error');
+            }
         }
 
-        function togglePublishHeadshot(appId, publish) {
-            const app = applications.find(a => a.id === appId);
+        async function togglePublishHeadshot(appId, publish) {
+            if (!sb) return;
+            const app = applications.find(a => String(a.id) === String(appId));
             if (!app) return;
 
-            app.headshotPublished = publish;
-            if (!app.headshotDataUrl) {
-                app.headshotDataUrl = app.pictureDataUrl;
-            }
-            saveApplications();
-            renderAll();
+            try {
+                const { error } = await sb
+                    .from('applications')
+                    .update({
+                        headshot_published: publish,
+                        headshot_url: app.headshotUrl || app.pictureUrl
+                    })
+                    .eq('id', app.id);
+                if (error) throw error;
 
-            if (publish) {
-                showToast('Published!', `${app.rpName} (${app.country}) is now live in HEADSHOTS & VOTINGS.`, 'success');
-            } else {
-                showToast('Unpublished', `${app.rpName} removed from public gallery and voting.`, 'info');
+                if (publish) {
+                    showToast('Published!', `${app.rpName} (${app.country}) is now live in HEADSHOTS & VOTINGS.`, 'success');
+                } else {
+                    showToast('Unpublished', `${app.rpName} removed from public gallery and voting.`, 'info');
+                }
+                await syncAllFromSupabase(false);
+            } catch (err) {
+                showToast('Error', err.message || 'Could not update publish status.', 'error');
             }
         }
 
