@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRUE APPLICATION — Official Portal</title>
+    <link rel="icon" type="image/jpeg" href="67b3ba5c.jpeg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Roboto, sans-serif; }
+        body { background: #040404; color: #f3f4f6; min-height: 100vh; overflow-x: hidden; position: relative; }
+        .stars-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .star { position: absolute; background: #ffffff; border-radius: 50%; box-shadow: 0 0 8px rgba(255, 255, 255, 0.85); animation: twinkle 3.2s infinite ease-in-out; }
+        @keyframes twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.9); } 50% { opacity: 0.95; transform: scale(1.15); } }
+        .ambient-glow { position: fixed; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 70%); pointer-events: none; z-index: 0; }
+        .ambient-glow.top-left { top: -100px; left: -100px; }
+        .ambient-glow.bottom-right { bottom: -100px; right: -100px; }
+        .glossy-card { background: linear-gradient(155deg, rgba(24, 24, 24, 0.92), rgba(10, 10, 10, 0.96)); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 20px 50px rgba(0, 0, 0, 0.85); backdrop-filter: blur(12px); }
+        .glossy-subcard { background: linear-gradient(145deg, rgba(20, 20, 20, 0.95), rgba(11, 11, 11, 0.98)); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 24px rgba(0, 0, 0, 0.7); transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease; }
+        .glossy-subcard:hover { border-color: rgba(255, 255, 255, 0.2); }
+        .glossy-input { width: 100%; padding: 13px 16px; background: rgba(8, 8, 8, 0.92); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 12px; color: #ffffff; font-size: 14px; }
+        .glossy-input:focus { outline: none; border-color: rgba(255, 255, 255, 0.65); box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08); }
+        .btn-glossy { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 22px; background: linear-gradient(180deg, rgba(42, 42, 42, 0.98) 0%, rgba(22, 22, 22, 0.98) 100%); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 12px; color: #ffffff; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+        .btn-glossy:disabled { opacity: 0.38; cursor: not-allowed; }
+        .btn-primary-white { background: linear-gradient(180deg, #ffffff 0%, #dcdcdc 100%); color: #050505; border: 1px solid #ffffff; }
+        .nav-tab { padding: 10px 18px; border-radius: 10px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #a1a1aa; border: 1px solid transparent; background: transparent; cursor: pointer; }
+        .nav-tab.active { color: #ffffff; background: linear-gradient(180deg, rgba(44, 44, 44, 0.95), rgba(22, 22, 22, 0.98)); border-color: rgba(255, 255, 255, 0.32); }
+        .country-btn { padding: 12px 20px; border-radius: 12px; background: linear-gradient(160deg, rgba(28, 28, 28, 0.95), rgba(14, 14, 14, 0.98)); border: 1px solid rgba(255, 255, 255, 0.14); color: #e4e4e7; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
+        .country-btn.selected { background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 100%); color: #09090b; border-color: #ffffff; }
+        .country-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .tab-panel { display: none; animation: fadeSlide 0.28s ease; }
+        .tab-panel.active { display: block; }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .mrue-logo-img { max-height: 112px; width: auto; object-fit: contain; mix-blend-mode: lighten; filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.25)); }
+    </style>
+</head>
+<body class="antialiased">
+    <div class="stars-layer" id="starfield"></div>
+    <div class="ambient-glow top-left"></div>
+    <div class="ambient-glow bottom-right"></div>
+
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-black/85 backdrop-blur-xl">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col items-center justify-center gap-3">
+            <div class="flex flex-col items-center text-center">
+                <img src="67b3ba5c.jpeg" alt="MRUE Miss Egypt Silver Logo" class="mrue-logo-img mb-1" onerror="this.style.display='none'; document.getElementById('logoFallbackBadge').classList.remove('hidden');">
+                <div id="logoFallbackBadge" class="hidden w-12 h-12 rounded-2xl bg-gradient-to-br from-white via-zinc-300 to-zinc-600 flex items-center justify-center mb-2">
+                    <span class="text-black font-extrabold text-lg">M</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold tracking-[0.2em] text-white leading-none">MRUE APPLICATION</h1>
+                <p class="text-[10px] tracking-[0.26em] text-zinc-400 uppercase mt-1.5">Official Application &amp; Voting Portal • Live Sync</p>
+            </div>
+            <nav class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <button class="nav-tab active" data-tab="application" onclick="switchTab('application')">APPLICATION</button>
+                <button class="nav-tab" data-tab="votings" onclick="switchTab('votings')">VOTINGS</button>
+                <button class="nav-tab" data-tab="headshots" onclick="switchTab('headshots')">HEADSHOTS</button>
+                <button class="nav-tab opacity-75 hover:opacity-100" data-tab="admin" onclick="switchTab('admin')">ADMIN</button>
+            </nav>
+        </div>
+    </header>
+
+    <div id="toastBanner" class="fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100%-2.5rem)] hidden">
+        <div class="glossy-card p-4 border-white/25 flex items-start gap-3 shadow-2xl">
+            <div id="toastDot" class="w-2.5 h-2.5 rounded-full bg-white mt-1.5 shrink-0"></div>
+            <div class="flex-1 min-w-0">
+                <p id="toastTitle" class="text-xs font-bold uppercase tracking-wider text-white"></p>
+                <p id="toastMessage" class="text-xs text-zinc-300 mt-0.5 leading-relaxed"></p>
+            </div>
+            <button onclick="hideToast()" class="text-zinc-500 hover:text-white text-xs px-1">✕</button>
+        </div>
+    </div>
+
+    <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <section id="tab-application" class="tab-panel active">
+            <div class="max-w-3xl mx-auto glossy-card p-6 sm:p-10">
+                <div class="border-b border-white/10 pb-6 mb-8">
+                    <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400 mb-2">Step 01 • Official Entry</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Candidate Application Form</h2>
+                    <p class="text-sm text-zinc-400 mt-2">Complete all required fields accurately. Each country can only be claimed once.</p>
+                </div>
+                <div id="appSuccessBanner" class="hidden mb-6 p-4 rounded-xl bg-white/10 border border-white/25 text-sm text-white flex items-center justify-between gap-4">
+                    <div>
+                        <p class="font-semibold tracking-wide">Application Submitted Successfully</p>
+                        <p id="appSuccessDetail" class="text-xs text-zinc-300 mt-0.5"></p>
+                    </div>
+                    <button onclick="document.getElementById('appSuccessBanner').classList.add('hidden')" class="text-xs text-zinc-400 hover:text-white px-2 py-1">Dismiss</button>
+                </div>
+                <form id="applicationForm" onsubmit="handleApplicationSubmit(event)" class="space-y-7">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">DISCORD USER</label>
+                            <input type="text" id="discordUser" class="glossy-input" placeholder="e.g. username#0000" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">ROBLOX USER</label>
+                            <input type="text" id="robloxUser" class="glossy-input" placeholder="Enter Roblox username" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1.5">EMAIL</label>
+                        <input type="email" id="emailUser" class="glossy-input" placeholder="Enter your email address" required>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">Country Name</p>
+                            <span id="selectedCountryBadge" class="text-xs text-zinc-300">Selected: <strong class="text-white">—</strong></span>
+                        </div>
+                        <div id="countryButtonsContainer" class="flex flex-wrap gap-3"></div>
+                        <p id="countryErrorText" class="hidden text-xs text-red-400 mt-2">Please select an available country before submitting.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">RP NAME</label>
+                            <input type="text" id="rpName" class="glossy-input" placeholder="Enter your RP Name" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">INSERT FILE PICTURE</label>
+                            <input type="file" id="profilePicture" accept=".png,.jpg,.jpeg,.webp" class="glossy-input text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white file:text-black cursor-pointer" required>
+                        </div>
+                    </div>
+                    <div id="appImagePreviewWrap" class="hidden p-3 rounded-xl border border-white/10 bg-black/50 flex items-center gap-4">
+                        <img id="appImagePreview" src="" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-white/20">
+                        <div>
+                            <p class="text-xs font-semibold text-white">Picture Ready</p>
+                            <p id="appImageFileName" class="text-[11px] text-zinc-400 truncate max-w-[220px]"></p>
+                        </div>
+                    </div>
+                    <button type="submit" id="submitAppBtn" class="btn-glossy btn-primary-white w-full py-4 text-sm">SUBMIT APPLICATION</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="tab-votings" class="tab-panel">
+            <div class="glossy-card p-6 sm:p-10">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-white/10 pb-6 mb-8">
+                    <div>
+                        <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400 mb-2">Live Poll</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Official Votings</h2>
+                        <p class="text-sm text-zinc-400 mt-1">You can vote <strong class="text-white">once</strong> per hour. Live results sync across all devices.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3 shrink-0">
+                        <div class="glossy-subcard px-4 py-3 min-w-[200px]">
+                            <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400">Voting Closes In</p>
+                            <p id="votingCloseCountdown" class="text-lg font-bold text-white tabular-nums mt-0.5">—</p>
+                        </div>
+                        <div id="cooldownBox" class="glossy-subcard px-4 py-3 min-w-[200px] hidden">
+                            <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400">Cooldown Status</p>
+                            <p id="voteCooldownTimer" class="text-sm font-semibold text-amber-300 tabular-nums mt-1">Next vote available in 60:00</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="votingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                <div id="votingEmptyState" class="hidden text-center py-16">
+                    <p class="text-zinc-300 font-medium">No candidates published for voting yet.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-headshots" class="tab-panel">
+            <div class="glossy-card p-6 sm:p-10">
+                <div class="border-b border-white/10 pb-6 mb-8">
+                    <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400 mb-2">Official Gallery</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Official Headshots</h2>
+                </div>
+                <div id="headshotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                <div id="headshotsEmptyState" class="hidden text-center py-16">
+                    <p class="text-zinc-300 font-medium">No headshots uploaded yet.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-admin" class="tab-panel">
+            <div id="adminLoginView" class="max-w-md mx-auto glossy-card p-8 sm:p-10 mt-6">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-white tracking-tight">Private Access</h2>
+                    <p class="text-xs text-zinc-400 mt-1.5">Authorized administrator credentials required.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/70 border border-white/10 mb-6">
+                    <button type="button" id="authModeLogin" onclick="setAdminAuthMode('login')" class="py-2 rounded-lg text-xs font-semibold uppercase bg-white text-black">Sign In</button>
+                    <button type="button" id="authModeSignup" onclick="setAdminAuthMode('signup')" class="py-2 rounded-lg text-xs font-semibold uppercase text-zinc-400">Admin Sign Up</button>
+                </div>
+                <form id="adminAuthForm" onsubmit="handleAdminAuth(event)" class="space-y-4">
+                    <input type="email" id="adminEmailInput" class="glossy-input" placeholder="Enter admin email" required>
+                    <input type="password" id="adminPassInput" class="glossy-input" placeholder="Enter passcode" required>
+                    <p id="adminAuthError" class="hidden text-xs text-red-400"></p>
+                    <button type="submit" id="adminAuthSubmitBtn" class="btn-glossy btn-primary-white w-full py-3.5">Access Admin Panel</button>
+                </form>
+            </div>
+
+            <div id="adminDashboardView" class="hidden space-y-8">
+                <div class="glossy-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-400 mb-1">● Authenticated Session</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white">Admin Control Panel</h2>
+                    </div>
+                    <button onclick="adminLogout()" class="btn-glossy text-xs px-5 py-2.5">Logout</button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="glossy-card p-6 sm:p-8">
+                        <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-4">Add Country Option</h3>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" id="newCountryInput" class="glossy-input flex-1" placeholder="e.g. JAPAN, KOREA, BRAZIL">
+                            <button type="button" onclick="addCountries()" class="btn-glossy btn-primary-white shrink-0">ADD COUNTRY</button>
+                        </div>
+                        <div id="adminCountriesList" class="mt-6 space-y-2 max-h-60 overflow-y-auto"></div>
+                    </div>
+
+                    <div class="glossy-card p-6 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-4">Voting Settings</h3>
+                            <input type="datetime-local" id="votingCloseTimeInput" class="glossy-input">
+                            <button type="button" onclick="saveVotingCloseTime()" class="btn-glossy btn-primary-white w-full mt-4">SAVE VOTING CLOSE TIME</button>
+                        </div>
+                        <div class="mt-6 p-4 rounded-xl bg-black/60 border border-white/10">
+                            <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400">Saved Close Time</p>
+                            <p id="adminSavedVotingTime" class="text-sm font-semibold text-white mt-1">Not set</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glossy-card p-6 sm:p-8">
+                    <div class="flex items-center justify-between border-b border-white/10 pb-4 mb-6">
+                        <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">All Application Data</h3>
+                        <span id="adminApplicantCountBadge" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 text-white">0 Applicants</span>
+                    </div>
+                    <div id="adminApplicantsList" class="space-y-5"></div>
+                    <div id="adminApplicantsEmpty" class="hidden text-center py-12 text-zinc-400 text-sm">No applications submitted yet.</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const SUPABASE_URL = 'https://zyhgfbtxxivhasguixpy.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_52s2qAhTmWoXHZBpW5mQPw_EplTWNgi';
+        const STORAGE_BUCKET = 'mrue-headshots';
+
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const LOCAL_KEYS = {
+            LAST_VOTE_TS: 'mrue_last_vote_ts_v1',
+            ADMIN_SESSION: 'mrue_admin_session_v1',
+            ADMIN_PASS: 'mrue_admin_pass_v1'
+        };
+        const AUTHORIZED_ADMIN_EMAIL = 'g47608079@gmail.com';
+        const ONE_HOUR_MS = 60 * 60 * 1000;
+
+        let countries = [];
+        let applications = [];
+        let votingCloseTime = '';
+        let selectedCountry = '';
+        let currentFile = null;
+        let adminAuthMode = 'login';
+        let toastTimer = null;
+
+        async function initApp() {
+            generateStarfield();
+            bindFilePreview();
+            await refreshFromSupabase();
+            subscribeRealtime();
+            startTimers();
+
+            if (localStorage.getItem(LOCAL_KEYS.ADMIN_SESSION) === 'true') {
+                showAdminDashboard(true);
+            }
+        }
+
+        async function refreshFromSupabase() {
+            const [cRes, aRes, sRes] = await Promise.all([
+                sb.from('countries').select('*').order('sort_order', { ascending: true }).order('name', { ascending: true }),
+                sb.from('applications').select('*').order('applicant_number', { ascending: true }),
+                sb.from('portal_settings').select('voting_close_time').eq('id', 1).maybeSingle()
+            ]);
+
+            if (cRes.data) countries = cRes.data;
+            if (aRes.data) applications = aRes.data;
+            if (sRes.data) {
+                votingCloseTime = sRes.data.voting_close_time || '';
+                const input = document.getElementById('votingCloseTimeInput');
+                if (input && votingCloseTime) input.value = votingCloseTime;
+            }
+            renderAll();
+        }
+
+        function subscribeRealtime() {
+            sb.channel('mrue-live')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'countries' }, refreshFromSupabase)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, refreshFromSupabase)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_settings' }, refreshFromSupabase)
+                .subscribe();
+        }
+
+        function generateStarfield() {
+            const container = document.getElementById('starfield');
+            for (let i = 0; i < 48; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const size = Math.random() > 0.8 ? 2.5 : (Math.random() > 0.4 ? 1.5 : 1);
+                star.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${(Math.random()*3).toFixed(2)}s`;
+                container.appendChild(star);
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(`tab-${tabName}`)?.classList.add('active');
+            document.querySelector(`.nav-tab[data-tab="${tabName}"]`)?.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showToast(title, message, type = 'info') {
+            const banner = document.getElementById('toastBanner');
+            const dot = document.getElementById('toastDot');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            dot.className = 'w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ' + (type === 'success' ? 'bg-emerald-400' : type === 'error' ? 'bg-red-400' : 'bg-white');
+            banner.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(hideToast, 4200);
+        }
+        function hideToast() { document.getElementById('toastBanner').classList.add('hidden'); }
+
+        function bindFilePreview() {
+            const input = document.getElementById('profilePicture');
+            input.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                currentFile = file || null;
+                if (!file) {
+                    document.getElementById('appImagePreviewWrap').classList.add('hidden');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    document.getElementById('appImagePreview').src = ev.target.result;
+                    document.getElementById('appImageFileName').textContent = file.name;
+                    document.getElementById('appImagePreviewWrap').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderCountryButtons() {
+            const container = document.getElementById('countryButtonsContainer');
+            container.innerHTML = '';
+            countries.forEach(c => {
+                const isTaken = Boolean(c.taken_by);
+                const isSelected = selectedCountry === c.name && !isTaken;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'country-btn' + (isSelected ? ' selected' : '');
+                btn.disabled = isTaken;
+                btn.innerHTML = isTaken
+                    ? `<span>${escapeHtml(c.name)}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-400">TAKEN</span>`
+                    : `<span>${escapeHtml(c.name)}</span>`;
+                btn.onclick = () => { selectedCountry = c.name; document.getElementById('countryErrorText').classList.add('hidden'); renderCountryButtons(); };
+                container.appendChild(btn);
+            });
+            document.getElementById('selectedCountryBadge').innerHTML = `Selected: <strong class="text-white">${selectedCountry ? escapeHtml(selectedCountry) : '—'}</strong>`;
+        }
+
+        async function uploadImageToStorage(file, folder) {
+            const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+            const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+            const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false });
+            if (error) throw error;
+            const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+            return { publicUrl: data.publicUrl, path };
+        }
+
+        async function handleApplicationSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitAppBtn');
+            if (!selectedCountry) {
+                document.getElementById('countryErrorText').classList.remove('hidden');
+                return;
+            }
+            if (!currentFile) {
+                showToast('Picture Required', 'Please upload a picture file.', 'error');
+                return;
+            }
+
+            btn.disabled = true;
+            try {
+                const { data: freshCountry } = await sb.from('countries').select('taken_by').eq('name', selectedCountry).single();
+                if (!freshCountry || freshCountry.taken_by) {
+                    showToast('Country Unavailable', 'That country was just claimed by another user.', 'error');
+                    selectedCountry = '';
+                    await refreshFromSupabase();
+                    return;
+                }
+
+                const uploaded = await uploadImageToStorage(currentFile, 'applications');
+                const nextNumber = applications.length > 0
+                    ? Math.max(...applications.map(a => a.applicant_number)) + 1
+                    : 1;
+
+                const payload = {
+                    applicant_number: nextNumber,
+                    discord: document.getElementById('discordUser').value.trim(),
+                    roblox: document.getElementById('robloxUser').value.trim(),
+                    email: document.getElementById('emailUser').value.trim(),
+                    country: selectedCountry,
+                    rp_name: document.getElementById('rpName').value.trim(),
+                    picture_url: uploaded.publicUrl,
+                    picture_path: uploaded.path,
+                    headshot_url: uploaded.publicUrl,
+                    headshot_path: uploaded.path,
+                    headshot_published: false,
+                    votes: 0
+                };
+
+                const { error: insErr } = await sb.from('applications').insert(payload);
+                if (insErr) throw insErr;
+
+                await sb.from('countries').update({ taken_by: nextNumber }).eq('name', selectedCountry);
+
+                document.getElementById('applicationForm').reset();
+                document.getElementById('appImagePreviewWrap').classList.add('hidden');
+                currentFile = null;
+                const claimedCountry = selectedCountry;
+                selectedCountry = '';
+
+                document.getElementById('appSuccessDetail').textContent = `Registered as Applicant #${nextNumber} representing ${claimedCountry}.`;
+                document.getElementById('appSuccessBanner').classList.remove('hidden');
+                showToast('Submitted!', `Applicant #${nextNumber} saved to Supabase.`, 'success');
+                await refreshFromSupabase();
+            } catch (err) {
+                showToast('Upload Failed', err.message || 'Check Supabase setup.', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function renderHeadshots() {
+            const grid = document.getElementById('headshotsGrid');
+            const empty = document.getElementById('headshotsEmptyState');
+            const published = applications.filter(a => a.headshot_published);
+            grid.innerHTML = '';
+            empty.classList.toggle('hidden', published.length > 0);
+            published.forEach(app => {
+                const card = document.createElement('div');
+                card.className = 'glossy-subcard overflow-hidden flex flex-col';
+                card.innerHTML = `
+                    <div class="relative aspect-[4/5] bg-black overflow-hidden">
+                        <img src="${app.headshot_url || app.picture_url}" alt="${escapeHtml(app.rp_name)}" class="w-full h-full object-cover">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-black/75 border border-white/20 text-white">${escapeHtml(app.country)}</span>
+                    </div>
+                    <div class="p-4 text-center">
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">Official Headshot</p>
+                        <h3 class="text-base font-bold text-white mt-0.5">${escapeHtml(app.rp_name)}</h3>
+                    </div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        function isVotingClosed() {
+            if (!votingCloseTime) return false;
+            return Date.now() >= new Date(votingCloseTime).getTime();
+        }
+        function getRemainingCooldownMs() {
+            const lastVote = parseInt(localStorage.getItem(LOCAL_KEYS.LAST_VOTE_TS) || '0', 10);
+            if (!lastVote) return 0;
+            const rem = ONE_HOUR_MS - (Date.now() - lastVote);
+            return rem > 0 ? rem : 0;
+        }
+
+        function renderVotings() {
+            const grid = document.getElementById('votingGrid');
+            const empty = document.getElementById('votingEmptyState');
+            const published = applications.filter(a => a.headshot_published);
+            const closed = isVotingClosed();
+            const rem = getRemainingCooldownMs();
+            const disableVotes = closed || rem > 0;
+
+            grid.innerHTML = '';
+            empty.classList.toggle('hidden', published.length > 0);
+            published.forEach(app => {
+                const btnLabel = closed ? 'VOTING CLOSED' : (rem > 0 ? 'COOLDOWN ACTIVE' : 'VOTE NOW');
+                const card = document.createElement('div');
+                card.className = 'glossy-subcard overflow-hidden flex flex-col';
+                card.innerHTML = `
+                    <div class="relative aspect-[4/5] bg-black overflow-hidden">
+                        <img src="${app.headshot_url || app.picture_url}" alt="${escapeHtml(app.rp_name)}" class="w-full h-full object-cover">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-black/75 border border-white/20 text-white">${escapeHtml(app.country)}</span>
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-black">${app.votes} ${app.votes === 1 ? 'VOTE' : 'VOTES'}</span>
+                    </div>
+                    <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+                        <div class="text-center">
+                            <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">${escapeHtml(app.country)}</p>
+                            <h3 class="text-base font-bold text-white mt-0.5">${escapeHtml(app.rp_name)}</h3>
+                        </div>
+                        <button type="button" onclick="castVote('${app.id}')" class="btn-glossy btn-primary-white w-full text-xs py-3" ${disableVotes ? 'disabled' : ''}>${btnLabel}</button>
+                    </div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        async function castVote(appId) {
+            if (isVotingClosed()) return showToast('Voting Closed', 'Voting has ended.', 'error');
+            const rem = getRemainingCooldownMs();
+            if (rem > 0) return showToast('Cooldown Active', `Wait ${formatMinutesSeconds(rem)}.`, 'error');
+
+            const { error } = await sb.rpc('increment_vote', { app_id: appId });
+            if (error) {
+                showToast('Vote Failed', error.message.includes('VOTING_CLOSED') ? 'Voting is closed.' : error.message, 'error');
+                return;
+            }
+            localStorage.setItem(LOCAL_KEYS.LAST_VOTE_TS, String(Date.now()));
+            showToast('Vote Recorded', 'Shared vote updated in Supabase.', 'success');
+            await refreshFromSupabase();
+        }
+
+        function startTimers() { updateTimers(); setInterval(updateTimers, 1000); }
+        function updateTimers() {
+            const closeEl = document.getElementById('votingCloseCountdown');
+            if (!votingCloseTime) {
+                closeEl.textContent = 'No Close Time Set';
+            } else {
+                const diff = new Date(votingCloseTime).getTime() - Date.now();
+                if (diff <= 0) closeEl.textContent = 'Voting Closed';
+                else {
+                    const d = Math.floor(diff / 86400000), h = Math.floor((diff % 86400000) / 3600000), m = Math.floor((diff % 3600000) / 60000), s = Math.floor((diff % 60000) / 1000);
+                    closeEl.textContent = `${d > 0 ? d + 'd ' : ''}${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+                }
+            }
+            const rem = getRemainingCooldownMs();
+            document.getElementById('cooldownBox').classList.toggle('hidden', rem <= 0);
+            if (rem > 0) document.getElementById('voteCooldownTimer').textContent = `Next vote available in ${formatMinutesSeconds(rem)}`;
+        }
+        const formatMinutesSeconds = ms => `${pad(Math.floor(Math.ceil(ms/1000)/60))}:${pad(Math.ceil(ms/1000)%60)}`;
+        const pad = n => String(n).padStart(2, '0');
+
+        function setAdminAuthMode(mode) {
+            adminAuthMode = mode;
+            document.getElementById('authModeLogin').className = mode === 'login' ? 'py-2 rounded-lg text-xs font-semibold uppercase bg-white text-black' : 'py-2 rounded-lg text-xs font-semibold uppercase text-zinc-400';
+            document.getElementById('authModeSignup').className = mode === 'signup' ? 'py-2 rounded-lg text-xs font-semibold uppercase bg-white text-black' : 'py-2 rounded-lg text-xs font-semibold uppercase text-zinc-400';
+            document.getElementById('adminAuthSubmitBtn').textContent = mode === 'login' ? 'Access Admin Panel' : 'Create Admin Passcode';
+        }
+
+        function handleAdminAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
+            const pass = document.getElementById('adminPassInput').value.trim();
+            const errEl = document.getElementById('adminAuthError');
+            errEl.classList.add('hidden');
+            if (email !== AUTHORIZED_ADMIN_EMAIL) { errEl.textContent = 'Access denied.'; errEl.classList.remove('hidden'); return; }
+            if (adminAuthMode === 'signup') {
+                localStorage.setItem(LOCAL_KEYS.ADMIN_PASS, pass);
+            } else {
+                const stored = localStorage.getItem(LOCAL_KEYS.ADMIN_PASS);
+                if (stored && pass !== stored) { errEl.textContent = 'Incorrect passcode.'; errEl.classList.remove('hidden'); return; }
+            }
+            localStorage.setItem(LOCAL_KEYS.ADMIN_SESSION, 'true');
+            showAdminDashboard(true);
+            document.getElementById('adminAuthForm').reset();
+        }
+
+        function showAdminDashboard(show) {
+            document.getElementById('adminLoginView').classList.toggle('hidden', show);
+            document.getElementById('adminDashboardView').classList.toggle('hidden', !show);
+            if (show) renderAdminPanel();
+        }
+        function adminLogout() { localStorage.removeItem(LOCAL_KEYS.ADMIN_SESSION); showAdminDashboard(false); }
+
+        async function addCountries() {
+            const input = document.getElementById('newCountryInput');
+            const parts = input.value.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+            if (!parts.length) return;
+            const rows = parts.map((name, i) => ({ name, taken_by: null, sort_order: countries.length + i + 1 }));
+            const { error } = await sb.from('countries').upsert(rows, { onConflict: 'name', ignoreDuplicates: true });
+            if (error) return showToast('Error', error.message, 'error');
+            input.value = '';
+            showToast('Countries Updated', 'Saved to Supabase.', 'success');
+            await refreshFromSupabase();
+        }
+
+        async function releaseCountry(name) {
+            await sb.from('countries').update({ taken_by: null }).eq('name', name);
+            await refreshFromSupabase();
+        }
+        async function removeCountry(name) {
+            await sb.from('countries').delete().eq('name', name);
+            await refreshFromSupabase();
+        }
+
+        async function saveVotingCloseTime() {
+            const val = document.getElementById('votingCloseTimeInput').value;
+            if (!val) return;
+            const { error } = await sb.from('portal_settings').update({ voting_close_time: val }).eq('id', 1);
+            if (error) return showToast('Error', error.message, 'error');
+            votingCloseTime = val;
+            showToast('Saved', 'Voting close time synced across users.', 'success');
+            renderAdminVotingTime();
+            updateTimers();
+            renderVotings();
+        }
+
+        function renderAdminVotingTime() {
+            const el = document.getElementById('adminSavedVotingTime');
+            if (!votingCloseTime) return (el.textContent = 'Not set');
+            const d = new Date(votingCloseTime);
+            el.textContent = isNaN(d.getTime()) ? votingCloseTime : d.toLocaleString();
+        }
+
+        function renderAdminPanel() {
+            renderAdminVotingTime();
+            const cList = document.getElementById('adminCountriesList');
+            cList.innerHTML = '';
+            countries.forEach(c => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-xs';
+                row.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="font-semibold text-white">${escapeHtml(c.name)}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] ${c.taken_by ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${c.taken_by ? `Taken (#${c.taken_by})` : 'Available'}</span>
+                    </div>
+                    <div class="flex gap-1.5">
+                        ${c.taken_by ? `<button type="button" onclick="releaseCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-white/10 text-[10px]">Release</button>` : ''}
+                        <button type="button" onclick="removeCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-red-500/20 text-[10px] text-red-300">Remove</button>
+                    </div>`;
+                cList.appendChild(row);
+            });
+
+            const aList = document.getElementById('adminApplicantsList');
+            document.getElementById('adminApplicantCountBadge').textContent = `${applications.length} Applicants`;
+            document.getElementById('adminApplicantsEmpty').classList.toggle('hidden', applications.length > 0);
+            aList.innerHTML = '';
+
+            applications.forEach(app => {
+                const card = document.createElement('div');
+                card.className = 'glossy-subcard p-5 flex flex-col md:flex-row gap-6';
+                card.innerHTML = `
+                    <div class="w-full md:w-44 shrink-0">
+                        <div class="aspect-[4/5] rounded-xl overflow-hidden bg-black border border-white/15">
+                            <img src="${app.headshot_url || app.picture_url}" alt="${escapeHtml(app.rp_name)}" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div class="flex-1 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-base font-extrabold text-white">APPLICANT #${app.applicant_number}</span>
+                                <span class="text-xs font-bold text-white">${app.votes} Votes</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">Discord</span>${escapeHtml(app.discord)}</div>
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">Roblox</span>${escapeHtml(app.roblox)}</div>
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">Email</span>${escapeHtml(app.email)}</div>
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">Country</span>${escapeHtml(app.country)}</div>
+                                <div class="p-3 rounded-lg bg-black/50 sm:col-span-2"><span class="text-zinc-500 block text-[10px]">RP Name</span>${escapeHtml(app.rp_name)}</div>
+                            </div>
+                        </div>
+                        <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <label class="text-[11px] text-zinc-400">
+                                Replace Headshot File:
+                                <input type="file" accept=".png,.jpg,.jpeg,.webp" onchange="replaceApplicantHeadshot('${app.id}', event)" class="block mt-1 text-[11px]">
+                            </label>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="togglePublishHeadshot('${app.id}', true)" class="btn-glossy btn-primary-white text-xs px-4 py-2.5">${app.headshot_published ? 'UPDATE HEADSHOT' : 'UPLOAD HEADSHOT'}</button>
+                                ${app.headshot_published ? `<button type="button" onclick="togglePublishHeadshot('${app.id}', false)" class="btn-glossy text-xs px-4 py-2.5">Unpublish</button>` : ''}
+                            </div>
+                        </div>
+                    </div>`;
+                aList.appendChild(card);
+            });
+        }
+
+        async function replaceApplicantHeadshot(appId, event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const uploaded = await uploadImageToStorage(file, 'headshots');
+            await sb.from('applications').update({ headshot_url: uploaded.publicUrl, headshot_path: uploaded.path }).eq('id', appId);
+            showToast('Headshot Replaced', 'Updated in Supabase Storage.', 'success');
+            await refreshFromSupabase();
+        }
+
+        async function togglePublishHeadshot(appId, publish) {
+            await sb.from('applications').update({ headshot_published: publish }).eq('id', appId);
+            showToast(publish ? 'Published!' : 'Unpublished', 'Updated HEADSHOTS & VOTINGS.', 'success');
+            await refreshFromSupabase();
+        }
+
+        function renderAll() {
+            renderCountryButtons();
+            renderHeadshots();
+            renderVotings();
+            if (localStorage.getItem(LOCAL_KEYS.ADMIN_SESSION) === 'true') renderAdminPanel();
+        }
+        const escapeHtml = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        const escapeJs = s => String(s ?? '').replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
