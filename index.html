@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VERTEX PRODUCTION</title>
+    <title>MRUE APPLICATION — Official Portal</title>
     <link id="dynamicFavicon" rel="icon" type="image/jpeg" href="67b3ba5c.jpeg">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -161,6 +161,32 @@
             max-height: 120px; max-width: 260px; width: auto; object-fit: contain;
             mix-blend-mode: lighten; filter: drop-shadow(0 0 24px rgba(255,255,255,0.42));
         }
+
+        /* Floating Announcement & Redeem Code Reveal */
+        .floating-stack {
+            position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 45;
+            display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+        }
+        @media (min-width: 640px) {
+            .floating-stack { left: auto; right: 20px; bottom: 20px; max-width: 420px; }
+        }
+        .floating-widget {
+            pointer-events: auto; position: relative; overflow: hidden; border-radius: 18px;
+            padding: 14px 16px;
+            background: linear-gradient(150deg, rgba(28,28,34,0.94), rgba(6,6,9,0.98));
+            border: 1px solid rgba(255,255,255,0.24);
+            box-shadow: 0 0 28px rgba(255,255,255,0.14), 0 18px 42px rgba(0,0,0,0.92);
+            backdrop-filter: blur(18px); animation: floatPulse 3.6s ease-in-out infinite;
+        }
+        @keyframes floatPulse {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .code-blur {
+            filter: blur(7px); user-select: none; letter-spacing: 0.22em;
+            transition: filter 0.25s ease;
+        }
+        .code-blur.revealed { filter: blur(0px); user-select: all; }
     </style>
 </head>
 <body class="antialiased">
@@ -190,8 +216,36 @@
         </div>
     </header>
 
+    <!-- Floating Announcement & Redeem Code Reveal -->
+    <div id="floatingStack" class="floating-stack">
+        <div id="floatingAnnouncement" class="floating-widget hidden">
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <span class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-amber-300">✦ Live Announcement</span>
+                    <p id="floatingAnnouncementText" class="text-xs sm:text-sm font-semibold text-white mt-1 leading-snug"></p>
+                </div>
+                <button type="button" onclick="dismissAnnouncement()" class="text-zinc-400 hover:text-white text-xs px-1.5 py-0.5">✕</button>
+            </div>
+        </div>
+
+        <div id="floatingRedeemReveal" class="floating-widget hidden border-amber-300/45">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-emerald-300">★ Redeem Code Drop</span>
+                <button type="button" onclick="dismissRedeemReveal()" class="text-zinc-400 hover:text-white text-xs px-1.5 py-0.5">✕</button>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-black/75 border border-white/15 rounded-xl px-3 py-2.5">
+                <span id="revealCodeValue" class="text-sm font-extrabold text-white code-blur">MRUE50</span>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="revealCodeBtn" onclick="toggleRevealCode()" class="btn-glossy btn-primary-white text-[10px] px-2.5 py-1.5">REVEAL</button>
+                    <button type="button" onclick="copyRevealedCode()" class="btn-glossy text-[10px] px-2.5 py-1.5">COPY</button>
+                    <button type="button" onclick="useRevealedCodeInTab()" class="btn-glossy text-[10px] px-2.5 py-1.5">REDEEM</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast -->
-    <div id="toastBanner" class="fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100%-2.5rem)] hidden">
+    <div id="toastBanner" class="fixed bottom-5 left-5 z-50 max-w-sm w-[calc(100%-2.5rem)] hidden">
         <div class="glossy-card p-4 border-white/30 flex items-start gap-3 shadow-2xl">
             <div id="toastDot" class="w-2.5 h-2.5 rounded-full bg-white mt-1.5 shrink-0"></div>
             <div class="flex-1 min-w-0">
@@ -420,6 +474,30 @@
                     </div>
                 </div>
 
+                <!-- FLOATING ANNOUNCEMENT & REDEEM REVEAL CONTROLS -->
+                <div class="glossy-card p-6 sm:p-8 space-y-5">
+                    <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Floating Announcement &amp; Code Reveal</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="space-y-3">
+                            <label class="block text-xs font-medium text-zinc-300">FLOATING ANNOUNCEMENT TEXT</label>
+                            <input type="text" id="adminAnnouncementInput" class="glossy-input" placeholder="e.g. Voting closes tonight at 9 PM!">
+                            <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                                <input type="checkbox" id="adminAnnouncementActive" class="accent-white">
+                                Show Floating Announcement
+                            </label>
+                        </div>
+                        <div class="space-y-3">
+                            <label class="block text-xs font-medium text-zinc-300">FEATURED REDEEM CODE (FLOATING REVEAL)</label>
+                            <input type="text" id="adminRevealCodeInput" class="glossy-input uppercase" placeholder="e.g. MRUE50">
+                            <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                                <input type="checkbox" id="adminRevealActive" class="accent-white">
+                                Show Floating Redeem Code Reveal
+                            </label>
+                        </div>
+                    </div>
+                    <button type="button" onclick="saveFloatingSettings()" class="btn-glossy btn-primary-white px-6 py-3">SAVE FLOATING SETTINGS</button>
+                </div>
+
                 <!-- ADMIN ACCESS REQUESTS -->
                 <div class="glossy-card p-6 sm:p-8 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -509,7 +587,7 @@
     </main>
 
     <footer class="relative z-10 border-t border-white/10 mt-16 py-6 text-center text-[11px] tracking-[0.16em] text-zinc-500 uppercase">
-        ✦ VERTEX PRODUCTION • BY JOHN RUSSELL FERNANDEZ ✦
+        ✦ MRUE APPLICATION • Official Portal ✦
     </footer>
 
     <script>
@@ -536,6 +614,11 @@
         let applications = [];
         let redeemCodes = [];
         let votingCloseTime = '';
+        let announcementText = '';
+        let announcementActive = false;
+        let featuredRedeemCode = '';
+        let revealActive = false;
+        let isCodeRevealed = false;
         let portalLogoUrl = localStorage.getItem(STORAGE_KEYS.PORTAL_LOGO) || '67b3ba5c.jpeg';
         let selectedCountry = '';
         let currentAppImageFile = null;
@@ -559,14 +642,8 @@
             return key;
         }
 
-        function getVoteBalance() {
-            return Math.max(0, parseInt(localStorage.getItem(STORAGE_KEYS.VOTE_BALANCE) || '0', 10) || 0);
-        }
-
-        function setVoteBalance(val) {
-            localStorage.setItem(STORAGE_KEYS.VOTE_BALANCE, String(Math.max(0, Number(val) || 0)));
-            renderVoteBalances();
-        }
+        function getVoteBalance() { return Math.max(0, parseInt(localStorage.getItem(STORAGE_KEYS.VOTE_BALANCE) || '0', 10) || 0); }
+        function setVoteBalance(val) { localStorage.setItem(STORAGE_KEYS.VOTE_BALANCE, String(Math.max(0, Number(val) || 0))); renderVoteBalances(); }
 
         function renderVoteBalances() {
             const bal = getVoteBalance();
@@ -575,6 +652,51 @@
             const el2 = document.getElementById('redeemVoteBalanceDisplay');
             if (el1) el1.textContent = label;
             if (el2) el2.textContent = label;
+        }
+
+        function renderFloatingWidgets() {
+            const annEl = document.getElementById('floatingAnnouncement');
+            const annTxt = document.getElementById('floatingAnnouncementText');
+            if (announcementActive && announcementText.trim()) {
+                annTxt.textContent = announcementText.trim();
+                annEl.classList.remove('hidden');
+            } else {
+                annEl.classList.add('hidden');
+            }
+
+            const revEl = document.getElementById('floatingRedeemReveal');
+            const revCode = document.getElementById('revealCodeValue');
+            if (revealActive && featuredRedeemCode.trim()) {
+                revCode.textContent = featuredRedeemCode.trim().toUpperCase();
+                revEl.classList.remove('hidden');
+            } else {
+                revEl.classList.add('hidden');
+            }
+        }
+
+        function dismissAnnouncement() { document.getElementById('floatingAnnouncement').classList.add('hidden'); }
+        function dismissRedeemReveal() { document.getElementById('floatingRedeemReveal').classList.add('hidden'); }
+
+        function toggleRevealCode() {
+            isCodeRevealed = !isCodeRevealed;
+            const el = document.getElementById('revealCodeValue');
+            const btn = document.getElementById('revealCodeBtn');
+            el.classList.toggle('revealed', isCodeRevealed);
+            btn.textContent = isCodeRevealed ? 'HIDE' : 'REVEAL';
+        }
+
+        async function copyRevealedCode() {
+            const code = (featuredRedeemCode || '').trim().toUpperCase();
+            if (!code) return;
+            try { await navigator.clipboard.writeText(code); showToast('Copied', `${code} copied to clipboard.`, 'success'); }
+            catch { showToast('Code', code, 'info'); }
+        }
+
+        function useRevealedCodeInTab() {
+            const code = (featuredRedeemCode || '').trim().toUpperCase();
+            switchTab('redeem');
+            const input = document.getElementById('redeemCodeInput');
+            if (input && code) input.value = code;
         }
 
         async function initApp() {
@@ -704,6 +826,37 @@
             showToast('Logo Reset', 'Reverted to default logo.', 'info');
         }
 
+        async function saveFloatingSettings() {
+            if (!sb) return;
+            const text = document.getElementById('adminAnnouncementInput').value.trim();
+            const annActive = document.getElementById('adminAnnouncementActive').checked;
+            const code = document.getElementById('adminRevealCodeInput').value.trim().toUpperCase();
+            const revActive = document.getElementById('adminRevealActive').checked;
+
+            try {
+                const { error } = await sb.from('portal_settings').upsert({
+                    id: 1,
+                    announcement_text: text,
+                    announcement_active: annActive,
+                    featured_redeem_code: code,
+                    reveal_active: revActive
+                }, { onConflict: 'id' });
+                if (error) throw error;
+
+                announcementText = text;
+                announcementActive = annActive;
+                featuredRedeemCode = code;
+                revealActive = revActive;
+                isCodeRevealed = false;
+                document.getElementById('revealCodeValue').classList.remove('revealed');
+                document.getElementById('revealCodeBtn').textContent = 'REVEAL';
+                renderFloatingWidgets();
+                showToast('Saved', 'Floating announcement & code reveal updated.', 'success');
+            } catch (err) {
+                showToast('Error', err.message, 'error');
+            }
+        }
+
         async function syncAllFromSupabase(notify = false) {
             if (!sb) return;
             try {
@@ -734,11 +887,28 @@
                 }));
                 redeemCodes = rRes.error ? [] : (rRes.data || []);
 
-                if (sRes.data?.logo_url) applyPortalLogo(sRes.data.logo_url);
-                const closeIso = sRes.data?.voting_close_at || '';
-                votingCloseTime = closeIso ? toLocalDatetimeInputValue(closeIso) : '';
-                if (votingCloseTime) document.getElementById('votingCloseTimeInput').value = votingCloseTime;
+                if (sRes.data) {
+                    if (sRes.data.logo_url) applyPortalLogo(sRes.data.logo_url);
+                    const closeIso = sRes.data.voting_close_at || '';
+                    votingCloseTime = closeIso ? toLocalDatetimeInputValue(closeIso) : '';
+                    if (votingCloseTime) document.getElementById('votingCloseTimeInput').value = votingCloseTime;
 
+                    announcementText = sRes.data.announcement_text || '';
+                    announcementActive = Boolean(sRes.data.announcement_active);
+                    featuredRedeemCode = sRes.data.featured_redeem_code || '';
+                    revealActive = Boolean(sRes.data.reveal_active);
+
+                    const aInput = document.getElementById('adminAnnouncementInput');
+                    const aCheck = document.getElementById('adminAnnouncementActive');
+                    const rInput = document.getElementById('adminRevealCodeInput');
+                    const rCheck = document.getElementById('adminRevealActive');
+                    if (aInput) aInput.value = announcementText;
+                    if (aCheck) aCheck.checked = announcementActive;
+                    if (rInput) rInput.value = featuredRedeemCode;
+                    if (rCheck) rCheck.checked = revealActive;
+                }
+
+                renderFloatingWidgets();
                 renderAll();
                 updateTimers();
                 if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') loadAdminRequests();
