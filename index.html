@@ -212,6 +212,7 @@
     </div>
 
     <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+        <!-- 1. APPLICATION TAB -->
         <section id="tab-application" class="tab-panel active">
             <div class="max-w-3xl mx-auto glossy-card p-6 sm:p-10">
                 <div class="border-b border-white/10 pb-6 mb-8">
@@ -271,13 +272,14 @@
             </div>
         </section>
 
+        <!-- 2. VOTINGS TAB -->
         <section id="tab-votings" class="tab-panel">
             <div class="glossy-card p-6 sm:p-10 space-y-8">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-white/10 pb-6">
                     <div>
                         <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-300 mb-2">✦ Live Poll</span>
                         <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Official Votings</h2>
-                        <p class="text-sm text-zinc-400 mt-1">Cooldown: <strong id="voteCooldownLabel" class="text-white">50 minutes</strong> per free vote. You can also use redeemed votes via <strong>Input Vote</strong>.</p>
+                        <p class="text-sm text-zinc-400 mt-1">Cooldown: <strong id="voteCooldownLabel" class="text-white">50 minutes</strong> per free vote. You can also use redeemed votes via <strong>Input Vote</strong> (max 500 per submit).</p>
                     </div>
                     <div class="flex flex-wrap gap-3 shrink-0">
                         <div class="glossy-subcard px-4 py-3 min-w-[155px]">
@@ -323,6 +325,7 @@
             </div>
         </section>
 
+        <!-- 3. HEADSHOTS TAB -->
         <section id="tab-headshots" class="tab-panel">
             <div class="glossy-card p-6 sm:p-10">
                 <div class="border-b border-white/10 pb-6 mb-8">
@@ -334,6 +337,7 @@
             </div>
         </section>
 
+        <!-- 4. REDEEM TAB -->
         <section id="tab-redeem" class="tab-panel">
             <div class="max-w-xl mx-auto glossy-card p-6 sm:p-10 space-y-6">
                 <div class="border-b border-white/10 pb-5">
@@ -361,6 +365,7 @@
             </div>
         </section>
 
+        <!-- 5. ADMIN TAB -->
         <section id="tab-admin" class="tab-panel">
             <div id="adminLoginView" class="max-w-md mx-auto glossy-card p-8 sm:p-10 mt-6">
                 <div class="text-center mb-8">
@@ -432,6 +437,25 @@
                         <button type="button" onclick="createVotingCategory()" class="btn-glossy btn-primary-white shrink-0">CREATE CATEGORY</button>
                     </div>
                     <div id="adminCategoriesList" class="space-y-2"></div>
+                </div>
+
+                <!-- VOTE HISTORY / DROP LOGS -->
+                <div class="glossy-card p-6 sm:p-8 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
+                        <div>
+                            <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Vote History / Drop Logs</h3>
+                            <p class="text-xs text-zinc-400 mt-1">Makikita rito kung sino (voter key), kanino, at ilang boto ang binagsak per category.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <select id="adminLogCategoryFilter" onchange="renderAdminVoteLogs()" class="glossy-input py-2 px-3 text-xs w-auto">
+                                <option value="ALL">ALL CATEGORIES</option>
+                            </select>
+                            <button type="button" onclick="loadVoteLogs()" class="btn-glossy text-xs px-4 py-2">Refresh Logs</button>
+                        </div>
+                    </div>
+                    <div id="adminTopDroppersBox" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                    <div id="adminVoteLogsList" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+                    <p id="adminVoteLogsEmpty" class="hidden text-xs text-zinc-500 text-center py-6">No vote history logs yet.</p>
                 </div>
 
                 <div class="glossy-card p-6 sm:p-8 space-y-5">
@@ -529,6 +553,7 @@
         const SUPABASE_URL = 'https://zyhgfbtxxivhasguixpy.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_52s2qAhTmWoXHZBpW5mQPw_EplTWNgi';
         const HEADSHOTS_BUCKET = 'mrue-headshots';
+        const MAX_INPUT_VOTE_QTY = 500;
         const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
         const STORAGE_KEYS = {
@@ -538,8 +563,7 @@
             REDEEM_HISTORY: 'mrue_redeem_history_v1',
             ADMIN_SESSION: 'mrue_admin_session_v1',
             ADMIN_EMAIL: 'mrue_admin_email_v1',
-            PORTAL_LOGO: 'mrue_portal_logo_url_v1',
-            CUSTOM_CATEGORIES: 'mrue_custom_voting_categories_v1'
+            PORTAL_LOGO: 'mrue_portal_logo_url_v1'
         };
 
         const DEFAULT_CATEGORIES = ['OFFICIAL HEADSHOT VOTING', "PEOPLE'S CHOICE AWARD"];
@@ -548,6 +572,7 @@
         let countries = [];
         let applications = [];
         let redeemCodes = [];
+        let voteLogs = [];
         let votingCategories = [...DEFAULT_CATEGORIES];
         let activeVotingCategory = DEFAULT_CATEGORIES[0];
         let categoryVotesMap = {};
@@ -583,6 +608,11 @@
             let key = localStorage.getItem(STORAGE_KEYS.REDEEM_DEVICE_KEY);
             if (!key) { key = 'dev_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36); localStorage.setItem(STORAGE_KEYS.REDEEM_DEVICE_KEY, key); }
             return key;
+        }
+
+        function shortKey(k) {
+            const s = String(k || 'anon');
+            return s.length <= 10 ? s : `${s.slice(0, 6)}…${s.slice(-4)}`;
         }
 
         function getVoteBalance() { return Math.max(0, parseInt(localStorage.getItem(STORAGE_KEYS.VOTE_BALANCE) || '0', 10) || 0); }
@@ -644,6 +674,7 @@
                 document.getElementById('adminDashboardView').classList.remove('hidden');
                 document.getElementById('adminCurrentEmail').textContent = localStorage.getItem(STORAGE_KEYS.ADMIN_EMAIL) || AUTHORIZED_ADMIN_EMAIL;
                 loadAdminRequests();
+                loadVoteLogs();
             }
 
             await syncAllFromSupabase(false);
@@ -772,11 +803,12 @@
 
         async function resetAllVotesNow() {
             if (!sb) return;
-            if (!confirm('Reset ALL votes across ALL categories to 0?')) return;
+            if (!confirm('Reset ALL votes across ALL categories (including history logs) to 0?')) return;
             try {
                 const { error } = await sb.rpc('reset_all_votes');
                 if (error) throw error;
                 categoryVotesMap = {};
+                voteLogs = [];
                 showToast('Votes Reset', 'All votes across all categories have been reset to 0.', 'success');
                 await syncAllFromSupabase(false);
             } catch (err) { showToast('Reset Failed', err.message, 'error'); }
@@ -819,6 +851,82 @@
         function selectVotingCategory(cat) {
             activeVotingCategory = cat;
             renderCategoryTabs(); renderVotings();
+        }
+
+        async function loadVoteLogs() {
+            if (!sb) return;
+            const { data, error } = await sb
+                .from('vote_logs')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(200);
+            if (error) return;
+            voteLogs = data || [];
+            renderAdminVoteLogs();
+        }
+
+        function renderAdminVoteLogs() {
+            const selectEl = document.getElementById('adminLogCategoryFilter');
+            const listEl = document.getElementById('adminVoteLogsList');
+            const emptyEl = document.getElementById('adminVoteLogsEmpty');
+            const topBox = document.getElementById('adminTopDroppersBox');
+            if (!selectEl || !listEl || !emptyEl) return;
+
+            const currentFilter = selectEl.value || 'ALL';
+            const cats = ['ALL', ...votingCategories];
+            selectEl.innerHTML = cats.map(c =>
+                `<option value="${escapeHtml(c)}" ${currentFilter === c ? 'selected' : ''}>${escapeHtml(c)}</option>`
+            ).join('');
+
+            const filtered = currentFilter === 'ALL'
+                ? voteLogs
+                : voteLogs.filter(row => String(row.category_name || '').toUpperCase() === currentFilter);
+
+            emptyEl.classList.toggle('hidden', filtered.length > 0);
+
+            // Top droppers summary per voter_key
+            const totalsByKey = new Map();
+            filtered.forEach(row => {
+                const k = String(row.voter_key || 'anon');
+                totalsByKey.set(k, (totalsByKey.get(k) || 0) + Number(row.vote_qty || 0));
+            });
+            const topDroppers = [...totalsByKey.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+            if (topBox) {
+                topBox.innerHTML = topDroppers.map(([k, total], idx) => `
+                    <div class="glossy-subcard p-3 flex items-center justify-between text-xs">
+                        <div>
+                            <span class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">TOP DROPPER #${idx + 1}</span>
+                            <p class="font-bold text-white mt-0.5">${escapeHtml(shortKey(k))}</p>
+                        </div>
+                        <span class="text-emerald-300 font-extrabold">${total} VOTES</span>
+                    </div>
+                `).join('');
+            }
+
+            const appById = new Map(applications.map(a => [String(a.id), a]));
+            listEl.innerHTML = filtered.map(log => {
+                const app = appById.get(String(log.application_id));
+                const targetLabel = app ? `#${app.number} ${app.rpName} (${app.country})` : String(log.application_id || '—');
+                const senderLabel = log.voter_label ? `${log.voter_label} (${shortKey(log.voter_key)})` : `Key: ${shortKey(log.voter_key)}`;
+                const when = log.created_at ? new Date(log.created_at).toLocaleString() : '—';
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-xl bg-black/60 border border-white/10 text-xs">
+                        <div class="min-w-0">
+                            <p class="font-bold text-white truncate">
+                                <span class="text-emerald-300">+${Number(log.vote_qty || 0)} VOTES</span>
+                                <span class="text-zinc-400 mx-1">→</span>
+                                <span>${escapeHtml(targetLabel)}</span>
+                            </p>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">
+                                <span class="text-amber-300 uppercase">${escapeHtml(log.category_name || '')}</span>
+                                • <span class="uppercase">${escapeHtml(log.vote_type || 'free')}</span>
+                                • <span>${escapeHtml(senderLabel)}</span>
+                            </p>
+                        </div>
+                        <span class="text-[10px] text-zinc-500 shrink-0">${escapeHtml(when)}</span>
+                    </div>
+                `;
+            }).join('');
         }
 
         async function syncAllFromSupabase(notify = false) {
@@ -894,7 +1002,10 @@
                 }
 
                 renderFloatingWidgets(); renderAll(); updateTimers();
-                if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') loadAdminRequests();
+                if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') {
+                    loadAdminRequests();
+                    loadVoteLogs();
+                }
                 if (notify) showToast('Synced', 'Latest data loaded.', 'success');
             } catch (err) { showToast('Sync Error', err.message, 'error'); }
         }
@@ -908,6 +1019,9 @@
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'redeem_codes' }, () => syncAllFromSupabase(false))
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'voting_categories' }, () => syncAllFromSupabase(false))
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'category_votes' }, () => syncAllFromSupabase(false))
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'vote_logs' }, () => {
+                    if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') loadVoteLogs();
+                })
                 .subscribe();
         }
 
@@ -1075,7 +1189,7 @@
                             </div>
                             <button type="button" onclick="castCategoryVote('${escapeJs(app.id)}', 1, true)" class="btn-glossy btn-primary-white w-full text-xs py-2.5" ${(closed || cooldownRem > 0) ? 'disabled' : ''}>${freeBtnLabel}</button>
                             <div class="flex gap-2">
-                                <input type="number" id="inputVote_${escapeHtml(app.id)}" min="1" max="${Math.max(balance, 1)}" placeholder="Input vote" class="glossy-input py-2 px-3 text-xs flex-1">
+                                <input type="number" id="inputVote_${escapeHtml(app.id)}" min="1" max="${Math.min(Math.max(balance, 1), MAX_INPUT_VOTE_QTY)}" placeholder="Input vote" class="glossy-input py-2 px-3 text-xs flex-1">
                                 <button type="button" onclick="castCategoryInputVotes('${escapeJs(app.id)}')" class="btn-glossy text-xs px-3 py-2 shrink-0" ${(closed || balance <= 0) ? 'disabled' : ''}>VOTE</button>
                             </div>
                         </div>
@@ -1085,21 +1199,28 @@
         }
 
         async function castCategoryVote(appId, qty, isFree) {
-            if (!sb || isVotingClosed()) return;
-            if (isFree && getRemainingCooldownMs() > 0) return;
+            if (!sb || isVotingClosed()) return false;
+            if (isFree && getRemainingCooldownMs() > 0) return false;
             const app = applications.find(a => String(a.id) === String(appId));
-            if (!app) return;
+            if (!app) return false;
+
+            const cleanQty = isFree ? 1 : Math.min(MAX_INPUT_VOTE_QTY, Math.max(1, parseInt(qty, 10) || 0));
+            if (!cleanQty) return false;
 
             try {
-                const { error } = await sb.rpc('increment_category_vote', {
+                const { error } = await sb.rpc('increment_category_vote_secure', {
                     input_category: activeVotingCategory,
                     app_id: app.id,
-                    vote_qty: qty
+                    vote_qty: cleanQty,
+                    is_free_vote: Boolean(isFree),
+                    voter_key: getDeviceKey(),
+                    cooldown_minutes: voteCooldownMinutes,
+                    voter_label: null
                 });
                 if (error) throw error;
                 if (isFree) localStorage.setItem(STORAGE_KEYS.LAST_VOTE_TS, String(Date.now()));
                 await syncAllFromSupabase(false);
-                showToast('Vote Recorded', `+${qty} vote to ${app.rpName} (${activeVotingCategory}).`, 'success');
+                showToast('Vote Recorded', `+${cleanQty} vote to ${app.rpName} (${activeVotingCategory}).`, 'success');
                 return true;
             } catch (err) {
                 showToast('Vote Failed', err.message, 'error');
@@ -1112,6 +1233,7 @@
             const qty = parseInt(input?.value || '0', 10);
             const balance = getVoteBalance();
             if (!qty || qty <= 0) return showToast('Invalid', 'Enter a vote number > 0.', 'error');
+            if (qty > MAX_INPUT_VOTE_QTY) return showToast('Limit Reached', `Max ${MAX_INPUT_VOTE_QTY} votes per submit.`, 'error');
             if (qty > balance) return showToast('Not Enough Votes', `You only have ${balance} votes.`, 'error');
             const ok = await castCategoryVote(appId, qty, false);
             if (ok) {
@@ -1285,7 +1407,7 @@
             document.getElementById('adminDashboardView').classList.toggle('hidden', !show);
             if (show) {
                 document.getElementById('adminCurrentEmail').textContent = localStorage.getItem(STORAGE_KEYS.ADMIN_EMAIL) || AUTHORIZED_ADMIN_EMAIL;
-                renderAdminPanel(); loadAdminRequests();
+                renderAdminPanel(); loadAdminRequests(); loadVoteLogs();
             }
         }
 
@@ -1318,6 +1440,7 @@
 
         function renderAdminPanel() {
             renderAdminVotingTime();
+            renderAdminVoteLogs();
             document.getElementById('adminLogoPreview').src = portalLogoUrl;
 
             document.getElementById('adminCategoriesList').innerHTML = votingCategories.map(cat => {
