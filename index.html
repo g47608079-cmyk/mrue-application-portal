@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MRUE APPLICATION — Official Portal</title>
+    <title>VERTEX PRODUCTION</title>
     <link id="dynamicFavicon" rel="icon" type="image/jpeg" href="67b3ba5c.jpeg">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,10 +14,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', Roboto, sans-serif; }
         body {
             background: radial-gradient(ellipse at top, #0d0d12 0%, #030304 55%, #000000 100%);
-            color: #f3f4f6;
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
+            color: #f3f4f6; min-height: 100vh; overflow-x: hidden; position: relative;
         }
         .stars-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
         .star {
@@ -55,13 +52,6 @@
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0 28px rgba(255,255,255,0.04), 0 24px 60px rgba(0,0,0,0.9);
             backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
         }
-        .glossy-card::before {
-            content: ''; position: absolute; top: 0; left: -120%; width: 65%; height: 100%;
-            background: linear-gradient(115deg, transparent 0%, rgba(255,255,255,0.045) 45%, rgba(255,255,255,0.085) 50%, rgba(255,255,255,0.045) 55%, transparent 100%);
-            pointer-events: none; animation: cardShimmer 9s ease-in-out infinite;
-        }
-        @keyframes cardShimmer { 0%, 60% { left: -120%; } 100% { left: 160%; } }
-
         .glossy-subcard {
             position: relative; overflow: hidden;
             background: linear-gradient(145deg, rgba(22,22,26,0.92), rgba(10,10,12,0.97));
@@ -70,11 +60,8 @@
             transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
         }
         .glossy-subcard:hover {
-            border-color: rgba(255,255,255,0.34);
-            box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 0 22px rgba(255,255,255,0.1), 0 14px 32px rgba(0,0,0,0.92);
-            transform: translateY(-2px);
+            border-color: rgba(255,255,255,0.34); transform: translateY(-2px);
         }
-
         .glossy-input {
             width: 100%; padding: 13px 16px; background: rgba(6,6,8,0.92);
             border: 1px solid rgba(255,255,255,0.16); border-radius: 12px;
@@ -86,28 +73,6 @@
         }
         .glossy-input::placeholder { color: rgba(255,255,255,0.32); }
 
-        .btn-glossy, .nav-tab, .country-btn { position: relative; overflow: hidden; isolation: isolate; }
-        .btn-glossy::after, .nav-tab::after, .country-btn::after {
-            content: ''; position: absolute; top: 0; left: -130%; width: 70%; height: 100%;
-            background: linear-gradient(110deg, transparent 0%, rgba(255,255,255,0.25) 45%, rgba(255,255,255,0.65) 50%, rgba(255,255,255,0.25) 55%, transparent 100%);
-            transform: skewX(-18deg); pointer-events: none;
-        }
-        .btn-glossy:hover:not(:disabled)::after, .nav-tab:hover::after, .country-btn:hover:not(:disabled)::after {
-            left: 140%; transition: left 0.65s ease;
-        }
-
-        .click-shine-ripple {
-            position: absolute; border-radius: 50%;
-            background: radial-gradient(circle, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.35) 35%, transparent 72%);
-            transform: scale(0); animation: shineRipple 0.65s ease-out forwards; pointer-events: none; z-index: 2;
-        }
-        @keyframes shineRipple { 0% { transform: scale(0); opacity: 0.95; } 100% { transform: scale(3.8); opacity: 0; } }
-        .btn-clicked-flash { animation: buttonFlash 0.42s ease; }
-        @keyframes buttonFlash {
-            0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.8), 0 0 28px rgba(255,255,255,0.85); filter: brightness(1.3); }
-            100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 8px 20px rgba(0,0,0,0.7); filter: brightness(1); }
-        }
-
         .btn-glossy {
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
             padding: 12px 20px;
@@ -116,17 +81,16 @@
             font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
             cursor: pointer; transition: all 0.22s ease;
         }
-        .btn-glossy:hover:not(:disabled) {
-            border-color: rgba(255,255,255,0.65); box-shadow: 0 0 24px rgba(255,255,255,0.28); transform: translateY(-1px);
-        }
+        .btn-glossy:hover:not(:disabled) { border-color: rgba(255,255,255,0.65); box-shadow: 0 0 24px rgba(255,255,255,0.28); transform: translateY(-1px); }
         .btn-glossy:disabled { opacity: 0.36; cursor: not-allowed; }
-
         .btn-primary-white {
             background: linear-gradient(180deg, #ffffff 0%, #dcdce2 100%);
-            color: #050507; border: 1px solid #ffffff;
-            box-shadow: 0 0 22px rgba(255,255,255,0.26);
+            color: #050507; border: 1px solid #ffffff; box-shadow: 0 0 22px rgba(255,255,255,0.26);
         }
-        .btn-primary-white:hover:not(:disabled) { box-shadow: 0 0 34px rgba(255,255,255,0.52); color: #000000; }
+        .btn-danger-glossy {
+            background: linear-gradient(180deg, rgba(153,27,27,0.95) 0%, rgba(69,10,10,0.98) 100%);
+            border: 1px solid rgba(248,113,113,0.45); color: #fecaca;
+        }
 
         .nav-tab {
             padding: 10px 16px; border-radius: 10px; font-size: 12px; font-weight: 600;
@@ -136,6 +100,16 @@
         .nav-tab.active {
             color: #ffffff; background: linear-gradient(180deg, rgba(54,54,62,0.95), rgba(20,20,25,0.98));
             border-color: rgba(255,255,255,0.52); box-shadow: 0 0 22px rgba(255,255,255,0.22);
+        }
+
+        .category-pill {
+            padding: 10px 16px; border-radius: 12px; font-size: 11px; font-weight: 700;
+            letter-spacing: 0.12em; text-transform: uppercase; color: #d4d4d8;
+            border: 1px solid rgba(255,255,255,0.16); background: rgba(15,15,18,0.85); cursor: pointer;
+        }
+        .category-pill.active {
+            color: #050507; background: linear-gradient(180deg, #ffffff 0%, #dcdce2 100%);
+            border-color: #ffffff; box-shadow: 0 0 20px rgba(255,255,255,0.25);
         }
 
         .country-btn {
@@ -152,40 +126,28 @@
             -webkit-text-fill-color: transparent; animation: textShine 4.5s linear infinite;
         }
         @keyframes textShine { to { background-position: 220% center; } }
-
         .tab-panel { display: none; animation: fadeSlide 0.3s ease; }
         .tab-panel.active { display: block; }
         @keyframes fadeSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
         .mrue-logo-img {
             max-height: 120px; max-width: 260px; width: auto; object-fit: contain;
             mix-blend-mode: lighten; filter: drop-shadow(0 0 24px rgba(255,255,255,0.42));
         }
 
-        /* Floating Announcement & Redeem Code Reveal */
         .floating-stack {
             position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 45;
             display: flex; flex-direction: column; gap: 10px; pointer-events: none;
         }
-        @media (min-width: 640px) {
-            .floating-stack { left: auto; right: 20px; bottom: 20px; max-width: 420px; }
-        }
+        @media (min-width: 640px) { .floating-stack { left: auto; right: 20px; bottom: 20px; max-width: 420px; } }
         .floating-widget {
-            pointer-events: auto; position: relative; overflow: hidden; border-radius: 18px;
-            padding: 14px 16px;
+            pointer-events: auto; position: relative; overflow: hidden; border-radius: 18px; padding: 14px 16px;
             background: linear-gradient(150deg, rgba(28,28,34,0.94), rgba(6,6,9,0.98));
             border: 1px solid rgba(255,255,255,0.24);
             box-shadow: 0 0 28px rgba(255,255,255,0.14), 0 18px 42px rgba(0,0,0,0.92);
             backdrop-filter: blur(18px); animation: floatPulse 3.6s ease-in-out infinite;
         }
-        @keyframes floatPulse {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-4px); }
-        }
-        .code-blur {
-            filter: blur(7px); user-select: none; letter-spacing: 0.22em;
-            transition: filter 0.25s ease;
-        }
+        @keyframes floatPulse { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+        .code-blur { filter: blur(7px); user-select: none; letter-spacing: 0.22em; transition: filter 0.25s ease; }
         .code-blur.revealed { filter: blur(0px); user-select: all; }
     </style>
 </head>
@@ -194,7 +156,6 @@
     <div class="ambient-glow top-left"></div>
     <div class="ambient-glow bottom-right"></div>
 
-    <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-40 border-b border-white/15 bg-black/80 backdrop-blur-xl">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col items-center justify-center gap-3">
             <div class="flex flex-col items-center text-center">
@@ -205,7 +166,6 @@
                 <h1 class="shine-title text-xl sm:text-2xl font-extrabold tracking-[0.22em] leading-none">MRUE APPLICATION</h1>
                 <p class="text-[10px] tracking-[0.28em] text-zinc-400 uppercase mt-1.5">Official Application &amp; Voting Portal</p>
             </div>
-
             <nav class="flex flex-wrap items-center justify-center gap-2 pt-1">
                 <button class="nav-tab active" data-tab="application" onclick="switchTab('application')">APPLICATION</button>
                 <button class="nav-tab" data-tab="votings" onclick="switchTab('votings')">VOTINGS</button>
@@ -216,7 +176,7 @@
         </div>
     </header>
 
-    <!-- Floating Announcement & Redeem Code Reveal -->
+    <!-- Floating Widgets -->
     <div id="floatingStack" class="floating-stack">
         <div id="floatingAnnouncement" class="floating-widget hidden">
             <div class="flex items-start justify-between gap-3">
@@ -224,14 +184,13 @@
                     <span class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-amber-300">✦ Live Announcement</span>
                     <p id="floatingAnnouncementText" class="text-xs sm:text-sm font-semibold text-white mt-1 leading-snug"></p>
                 </div>
-                <button type="button" onclick="dismissAnnouncement()" class="text-zinc-400 hover:text-white text-xs px-1.5 py-0.5">✕</button>
+                <button type="button" onclick="document.getElementById('floatingAnnouncement').classList.add('hidden')" class="text-zinc-400 hover:text-white text-xs px-1.5 py-0.5">✕</button>
             </div>
         </div>
-
         <div id="floatingRedeemReveal" class="floating-widget hidden border-amber-300/45">
             <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-emerald-300">★ Redeem Code Drop</span>
-                <button type="button" onclick="dismissRedeemReveal()" class="text-zinc-400 hover:text-white text-xs px-1.5 py-0.5">✕</button>
+                <button type="button" onclick="document.getElementById('floatingRedeemReveal').classList.add('hidden')" class="text-zinc-400 hover:text-white text-xs px-1.5 py-0.5">✕</button>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 bg-black/75 border border-white/15 rounded-xl px-3 py-2.5">
                 <span id="revealCodeValue" class="text-sm font-extrabold text-white code-blur">MRUE50</span>
@@ -252,12 +211,11 @@
                 <p id="toastTitle" class="text-xs font-bold uppercase tracking-wider text-white"></p>
                 <p id="toastMessage" class="text-xs text-zinc-300 mt-0.5 leading-relaxed"></p>
             </div>
-            <button onclick="hideToast()" class="text-zinc-500 hover:text-white text-xs px-1">✕</button>
+            <button onclick="document.getElementById('toastBanner').classList.add('hidden')" class="text-zinc-500 hover:text-white text-xs px-1">✕</button>
         </div>
     </div>
 
     <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-
         <!-- 1. APPLICATION TAB -->
         <section id="tab-application" class="tab-panel active">
             <div class="max-w-3xl mx-auto glossy-card p-6 sm:p-10">
@@ -266,7 +224,6 @@
                     <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Candidate Application Form</h2>
                     <p class="text-sm text-zinc-400 mt-2">Complete all required fields accurately. Each country can only be claimed once.</p>
                 </div>
-
                 <div id="appSuccessBanner" class="hidden mb-6 p-4 rounded-xl bg-white/10 border border-white/30 text-sm text-white flex items-center justify-between gap-4">
                     <div>
                         <p class="font-semibold tracking-wide">Application Submitted Successfully</p>
@@ -274,26 +231,21 @@
                     </div>
                     <button onclick="document.getElementById('appSuccessBanner').classList.add('hidden')" class="text-xs text-zinc-400 hover:text-white px-2 py-1">Dismiss</button>
                 </div>
-
                 <form id="applicationForm" onsubmit="handleApplicationSubmit(event)" class="space-y-7">
-                    <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-4">Account Details</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">DISCORD USER</label>
-                                <input type="text" id="discordUser" class="glossy-input" placeholder="e.g. username#0000" required>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">ROBLOX USER</label>
-                                <input type="text" id="robloxUser" class="glossy-input" placeholder="Enter Roblox username" required>
-                            </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">DISCORD USER</label>
+                            <input type="text" id="discordUser" class="glossy-input" placeholder="e.g. username#0000" required>
                         </div>
-                        <div class="mt-4">
-                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">EMAIL</label>
-                            <input type="email" id="emailUser" class="glossy-input" placeholder="Enter your email address" required>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">ROBLOX USER</label>
+                            <input type="text" id="robloxUser" class="glossy-input" placeholder="Enter Roblox username" required>
                         </div>
                     </div>
-
+                    <div>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1.5">EMAIL</label>
+                        <input type="email" id="emailUser" class="glossy-input" placeholder="Enter your email address" required>
+                    </div>
                     <div>
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">Country Name</p>
@@ -302,28 +254,23 @@
                         <div id="countryButtonsContainer" class="flex flex-wrap gap-3"></div>
                         <p id="countryErrorText" class="hidden text-xs text-red-400 mt-2">Please select an available country before submitting.</p>
                     </div>
-
-                    <div>
-                        <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-4">Profile Information</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">RP NAME</label>
-                                <input type="text" id="rpName" class="glossy-input" placeholder="Enter your RP Name" required>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-zinc-300 mb-1.5">INSERT FILE PICTURE</label>
-                                <input type="file" id="profilePicture" accept=".png,.jpg,.jpeg,.webp" class="glossy-input text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white file:text-black cursor-pointer" required>
-                            </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">RP NAME</label>
+                            <input type="text" id="rpName" class="glossy-input" placeholder="Enter your RP Name" required>
                         </div>
-                        <div id="appImagePreviewWrap" class="hidden mt-4 p-3 rounded-xl border border-white/15 bg-black/55 flex items-center gap-4">
-                            <img id="appImagePreview" src="" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-white/25">
-                            <div>
-                                <p class="text-xs font-semibold text-white">Picture Ready</p>
-                                <p id="appImageFileName" class="text-[11px] text-zinc-400 truncate max-w-[220px]"></p>
-                            </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1.5">INSERT FILE PICTURE</label>
+                            <input type="file" id="profilePicture" accept=".png,.jpg,.jpeg,.webp" class="glossy-input text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white file:text-black cursor-pointer" required>
                         </div>
                     </div>
-
+                    <div id="appImagePreviewWrap" class="hidden p-3 rounded-xl border border-white/15 bg-black/55 flex items-center gap-4">
+                        <img id="appImagePreview" src="" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-white/25">
+                        <div>
+                            <p class="text-xs font-semibold text-white">Picture Ready</p>
+                            <p id="appImageFileName" class="text-[11px] text-zinc-400 truncate max-w-[220px]"></p>
+                        </div>
+                    </div>
                     <button type="submit" id="submitAppBtn" class="btn-glossy btn-primary-white w-full py-4 text-sm">SUBMIT APPLICATION</button>
                 </form>
             </div>
@@ -336,30 +283,35 @@
                     <div>
                         <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-300 mb-2">✦ Live Poll</span>
                         <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Official Votings</h2>
-                        <p class="text-sm text-zinc-400 mt-1">Normal vote cooldown: <strong class="text-white">50 minutes</strong>. You can also use your redeemed vote balance via <strong>Input Vote</strong>.</p>
+                        <p class="text-sm text-zinc-400 mt-1">Cooldown: <strong id="voteCooldownLabel" class="text-white">50 minutes</strong> per free vote. You can also use redeemed votes via <strong>Input Vote</strong>.</p>
                     </div>
-
                     <div class="flex flex-wrap gap-3 shrink-0">
-                        <div class="glossy-subcard px-4 py-3 min-w-[165px]">
+                        <div class="glossy-subcard px-4 py-3 min-w-[155px]">
                             <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400">Your Votes</p>
                             <p id="userVoteBalanceDisplay" class="text-lg font-extrabold text-emerald-300 tabular-nums mt-0.5">0 VOTES</p>
                         </div>
-                        <div class="glossy-subcard px-4 py-3 min-w-[190px]">
+                        <div class="glossy-subcard px-4 py-3 min-w-[185px]">
                             <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400">Voting Closes In</p>
                             <p id="votingCloseCountdown" class="text-lg font-bold text-white tabular-nums mt-0.5">—</p>
                         </div>
-                        <div id="cooldownBox" class="glossy-subcard px-4 py-3 min-w-[190px] hidden">
-                            <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400">50m Cooldown</p>
+                        <div id="cooldownBox" class="glossy-subcard px-4 py-3 min-w-[165px] hidden">
+                            <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400">Vote Cooldown</p>
                             <p id="voteCooldownTimer" class="text-sm font-semibold text-amber-300 tabular-nums mt-1">50:00</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- TOP 1 - TOP 2 - TOP 3 LEADERBOARD -->
+                <!-- VOTING CATEGORIES BAR -->
+                <div class="space-y-2">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Select Voting Category</p>
+                    <div id="votingCategoryTabs" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <!-- CATEGORY LEADERBOARD (TOP 1 - TOP 2 - TOP 3) -->
                 <div class="glossy-subcard p-5 sm:p-6 border-white/25">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                         <div>
-                            <span class="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-300">★ Official Standings</span>
+                            <span id="activeCategoryBadge" class="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-300">★ OFFICIAL HEADSHOT VOTING</span>
                             <h3 class="text-lg sm:text-xl font-extrabold text-white tracking-wide">LEADERBOARD — TOP 1 • TOP 2 • TOP 3</h3>
                         </div>
                         <button type="button" onclick="switchTab('redeem')" class="btn-glossy text-xs px-4 py-2">Go to Redeem</button>
@@ -368,14 +320,13 @@
                     <p id="leaderboardEmpty" class="hidden text-center text-xs text-zinc-500 py-6">No ranked candidates yet.</p>
                 </div>
 
-                <!-- ALL PUBLISHED CANDIDATES -->
+                <!-- CANDIDATES IN ACTIVE CATEGORY -->
                 <div>
-                    <h3 class="text-sm font-bold uppercase tracking-[0.18em] text-zinc-300 mb-4">All Candidates — Vote &amp; Input Vote</h3>
+                    <h3 id="votingSectionTitle" class="text-sm font-bold uppercase tracking-[0.18em] text-zinc-300 mb-4">OFFICIAL HEADSHOT VOTING — Candidates</h3>
                     <div id="votingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
                     <div id="votingEmptyState" class="hidden text-center py-16">
                         <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-white text-xl mb-4">✦</div>
                         <p class="text-zinc-300 font-medium">No candidates published for voting yet.</p>
-                        <p class="text-xs text-zinc-500 mt-1">Candidates appear here automatically once their headshot is uploaded by the admin.</p>
                     </div>
                 </div>
             </div>
@@ -387,13 +338,9 @@
                 <div class="border-b border-white/10 pb-6 mb-8">
                     <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-300 mb-2">✦ Official Gallery</span>
                     <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Official Headshots</h2>
-                    <p class="text-sm text-zinc-400 mt-1">Published official headshots with country representation and RP name.</p>
                 </div>
                 <div id="headshotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-                <div id="headshotsEmptyState" class="hidden text-center py-16">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-white text-xl mb-4">◈</div>
-                    <p class="text-zinc-300 font-medium">No headshots uploaded yet.</p>
-                </div>
+                <div id="headshotsEmptyState" class="hidden text-center py-16 text-zinc-400 text-sm">No headshots uploaded yet.</div>
             </div>
         </section>
 
@@ -403,9 +350,7 @@
                 <div class="border-b border-white/10 pb-5">
                     <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300 mb-2">✦ Vote Codes</span>
                     <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Redeem Vote Code</h2>
-                    <p class="text-sm text-zinc-400 mt-1">Enter an active redeem code created by the admin to receive bonus votes.</p>
                 </div>
-
                 <div class="glossy-subcard p-4 flex items-center justify-between">
                     <div>
                         <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400">Available Vote Balance</p>
@@ -413,7 +358,6 @@
                     </div>
                     <button type="button" onclick="switchTab('votings')" class="btn-glossy text-xs px-4 py-2.5">Use Votes</button>
                 </div>
-
                 <form onsubmit="handleRedeemSubmit(event)" class="space-y-4">
                     <div>
                         <label class="block text-xs font-medium text-zinc-300 mb-1.5">REDEEM CODE</label>
@@ -421,7 +365,6 @@
                     </div>
                     <button type="submit" id="redeemSubmitBtn" class="btn-glossy btn-primary-white w-full py-3.5">REDEEM CODE</button>
                 </form>
-
                 <div id="redeemHistoryWrap" class="pt-4 border-t border-white/10 hidden">
                     <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400 mb-2">Redeemed on this device</p>
                     <div id="redeemHistoryList" class="space-y-2 text-xs"></div>
@@ -433,28 +376,21 @@
         <section id="tab-admin" class="tab-panel">
             <div id="adminLoginView" class="max-w-md mx-auto glossy-card p-8 sm:p-10 mt-6">
                 <div class="text-center mb-8">
-                    <div class="w-12 h-12 mx-auto rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center mb-4">
-                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                        </svg>
-                    </div>
                     <h2 class="text-2xl font-bold text-white tracking-tight">Private Access</h2>
                     <p class="text-xs text-zinc-400 mt-1.5">Fixed admin login saved in Supabase, or request part-admin access.</p>
                 </div>
-
                 <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/70 border border-white/10 mb-6">
                     <button type="button" id="authModeLogin" onclick="setAdminAuthMode('login')" class="py-2 rounded-lg text-xs font-semibold uppercase tracking-wider bg-white text-black transition">Sign In</button>
                     <button type="button" id="authModeRequest" onclick="setAdminAuthMode('request')" class="py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-white transition">Request Access</button>
                 </div>
-
                 <form id="adminAuthForm" onsubmit="handleAdminAuth(event)" class="space-y-4">
                     <div>
                         <label class="block text-xs font-medium text-zinc-300 mb-1.5">EMAIL</label>
-                        <input type="email" id="adminEmailInput" class="glossy-input" placeholder="Enter email address" required autocomplete="off">
+                        <input type="email" id="adminEmailInput" class="glossy-input" required autocomplete="off">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-zinc-300 mb-1.5">PASSWORD</label>
-                        <input type="password" id="adminPassInput" class="glossy-input" placeholder="Enter password" required autocomplete="off">
+                        <input type="password" id="adminPassInput" class="glossy-input" required autocomplete="off">
                     </div>
                     <p id="adminAuthError" class="hidden text-xs text-red-400"></p>
                     <button type="submit" id="adminAuthSubmitBtn" class="btn-glossy btn-primary-white w-full py-3.5 mt-2">Access Admin Panel</button>
@@ -474,7 +410,45 @@
                     </div>
                 </div>
 
-                <!-- FLOATING ANNOUNCEMENT & REDEEM REVEAL CONTROLS -->
+                <!-- VOTING SETTINGS: CLOSE TIME, VOTE COOLDOWN, RESET ALL VOTES -->
+                <div class="glossy-card p-6 sm:p-8 space-y-5">
+                    <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Voting Time, Cooldown &amp; Reset</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-2">VOTING CLOSE DATE &amp; TIME</label>
+                            <input type="datetime-local" id="votingCloseTimeInput" class="glossy-input">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-2">VOTE COOLDOWN (MINUTES)</label>
+                            <input type="number" id="voteCooldownMinutesInput" class="glossy-input" min="1" max="10080" value="50" placeholder="e.g. 50">
+                        </div>
+                        <div class="flex flex-col justify-end gap-2">
+                            <button type="button" onclick="saveVotingSettings()" class="btn-glossy btn-primary-white w-full py-3">SAVE VOTING SETTINGS</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-white/10">
+                        <div>
+                            <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400">Saved Close Time</p>
+                            <p id="adminSavedVotingTime" class="text-sm font-semibold text-white mt-0.5">Not set</p>
+                        </div>
+                        <button type="button" onclick="resetAllVotesNow()" class="btn-glossy btn-danger-glossy text-xs px-5 py-3">RESET ALL VOTES NOW</button>
+                    </div>
+                </div>
+
+                <!-- CREATE CATEGORY VOTING -->
+                <div class="glossy-card p-6 sm:p-8 space-y-4">
+                    <div>
+                        <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Create Category Voting</h3>
+                        <p class="text-xs text-zinc-400">Built-in: <strong>OFFICIAL HEADSHOT VOTING</strong> &amp; <strong>PEOPLE'S CHOICE AWARD</strong>. Add more categories below.</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="newCategoryNameInput" class="glossy-input flex-1" placeholder="e.g. BEST IN NATIONAL COSTUME">
+                        <button type="button" onclick="createVotingCategory()" class="btn-glossy btn-primary-white shrink-0">CREATE CATEGORY</button>
+                    </div>
+                    <div id="adminCategoriesList" class="space-y-2"></div>
+                </div>
+
+                <!-- FLOATING ANNOUNCEMENT & REDEEM REVEAL -->
                 <div class="glossy-card p-6 sm:p-8 space-y-5">
                     <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Floating Announcement &amp; Code Reveal</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -482,16 +456,14 @@
                             <label class="block text-xs font-medium text-zinc-300">FLOATING ANNOUNCEMENT TEXT</label>
                             <input type="text" id="adminAnnouncementInput" class="glossy-input" placeholder="e.g. Voting closes tonight at 9 PM!">
                             <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-                                <input type="checkbox" id="adminAnnouncementActive" class="accent-white">
-                                Show Floating Announcement
+                                <input type="checkbox" id="adminAnnouncementActive" class="accent-white"> Show Floating Announcement
                             </label>
                         </div>
                         <div class="space-y-3">
                             <label class="block text-xs font-medium text-zinc-300">FEATURED REDEEM CODE (FLOATING REVEAL)</label>
                             <input type="text" id="adminRevealCodeInput" class="glossy-input uppercase" placeholder="e.g. MRUE50">
                             <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
-                                <input type="checkbox" id="adminRevealActive" class="accent-white">
-                                Show Floating Redeem Code Reveal
+                                <input type="checkbox" id="adminRevealActive" class="accent-white"> Show Floating Redeem Code Reveal
                             </label>
                         </div>
                     </div>
@@ -514,13 +486,12 @@
                 <!-- SET LOGO -->
                 <div class="glossy-card p-6 sm:p-8">
                     <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-2">Portal Logo Settings</h3>
-                    <p class="text-xs text-zinc-400 mb-5">Insert PNG, JPG, JPEG, or WEBP, then click <strong>SET LOGO</strong>.</p>
                     <div class="flex flex-col sm:flex-row sm:items-center gap-5">
                         <div class="w-28 h-24 rounded-2xl bg-black/75 border border-white/15 flex items-center justify-center p-2 shrink-0 overflow-hidden">
                             <img id="adminLogoPreview" src="67b3ba5c.jpeg" alt="Logo Preview" class="max-h-full max-w-full object-contain mix-blend-lighten">
                         </div>
                         <div class="flex-1 space-y-3">
-                            <input type="file" id="portalLogoInput" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="glossy-input text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white file:text-black cursor-pointer">
+                            <input type="file" id="portalLogoInput" accept=".png,.jpg,.jpeg,.webp" class="glossy-input text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white file:text-black cursor-pointer">
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" id="setLogoBtn" onclick="savePortalLogo()" class="btn-glossy btn-primary-white text-xs px-5 py-2.5">SET LOGO</button>
                                 <button type="button" onclick="resetPortalLogo()" class="btn-glossy text-xs px-4 py-2.5">Reset Default</button>
@@ -531,51 +502,32 @@
 
                 <!-- CREATE REDEEM CODE -->
                 <div class="glossy-card p-6 sm:p-8 space-y-5">
-                    <div>
-                        <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-1">Create Redeem Code</h3>
-                        <p class="text-xs text-zinc-400">Set the code and how many votes users receive (e.g. <strong>VOTE COUNT: 50</strong>).</p>
-                    </div>
+                    <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Create Redeem Code</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <input type="text" id="newRedeemCodeInput" class="glossy-input uppercase" placeholder="CODE (e.g. MRUE50)">
-                        <input type="number" id="newRedeemVotesInput" class="glossy-input" min="1" value="50" placeholder="VOTE COUNT (e.g. 50)">
-                        <input type="number" id="newRedeemMaxUsesInput" class="glossy-input" min="1" value="100" placeholder="MAX USES (e.g. 100)">
+                        <input type="number" id="newRedeemVotesInput" class="glossy-input" min="1" value="50">
+                        <input type="number" id="newRedeemMaxUsesInput" class="glossy-input" min="1" value="100">
                     </div>
                     <button type="button" onclick="createRedeemCode()" class="btn-glossy btn-primary-white px-6 py-3">CREATE REDEEM CODE</button>
                     <div id="adminRedeemCodesList" class="space-y-2 pt-2"></div>
                 </div>
 
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="glossy-card p-6 sm:p-8">
-                        <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-4">Add Country Option</h3>
-                        <div class="flex flex-col sm:flex-row gap-3">
-                            <input type="text" id="newCountryInput" class="glossy-input flex-1" placeholder="e.g. JAPAN, KOREA, BRAZIL">
-                            <button type="button" onclick="addCountries()" class="btn-glossy btn-primary-white shrink-0">ADD COUNTRY</button>
-                        </div>
-                        <div class="mt-6">
-                            <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-500 mb-3">Current Countries</p>
-                            <div id="adminCountriesList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
-                        </div>
+                <!-- COUNTRIES -->
+                <div class="glossy-card p-6 sm:p-8">
+                    <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-4">Add Country Option</h3>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="newCountryInput" class="glossy-input flex-1" placeholder="e.g. JAPAN, KOREA, BRAZIL">
+                        <button type="button" onclick="addCountries()" class="btn-glossy btn-primary-white shrink-0">ADD COUNTRY</button>
                     </div>
-
-                    <div class="glossy-card p-6 sm:p-8 flex flex-col justify-between">
-                        <div>
-                            <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-4">Voting Settings</h3>
-                            <label class="block text-xs font-medium text-zinc-300 mb-2">CLOSE DATE &amp; TIME</label>
-                            <input type="datetime-local" id="votingCloseTimeInput" class="glossy-input">
-                            <button type="button" onclick="saveVotingCloseTime()" class="btn-glossy btn-primary-white w-full mt-4">SAVE VOTING CLOSE TIME</button>
-                        </div>
-                        <div class="mt-6 p-4 rounded-xl bg-black/60 border border-white/10">
-                            <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400">Saved Close Time</p>
-                            <p id="adminSavedVotingTime" class="text-sm font-semibold text-white mt-1">Not set</p>
-                        </div>
-                    </div>
+                    <div id="adminCountriesList" class="mt-5 space-y-2 max-h-60 overflow-y-auto pr-1"></div>
                 </div>
 
+                <!-- APPLICANTS -->
                 <div class="glossy-card p-6 sm:p-8">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-6">
                         <div>
                             <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">All Application Data — Organized by Number</h3>
-                            <p class="text-xs text-zinc-400 mt-1">Click <strong>UPLOAD HEADSHOT</strong> to publish an applicant to both HEADSHOTS and VOTINGS.</p>
+                            <p class="text-xs text-zinc-400 mt-1">Click <strong>UPLOAD HEADSHOT</strong> to publish an applicant to HEADSHOTS and VOTINGS.</p>
                         </div>
                         <span id="adminApplicantCountBadge" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 border border-white/20 text-white">0 Applicants</span>
                     </div>
@@ -587,14 +539,13 @@
     </main>
 
     <footer class="relative z-10 border-t border-white/10 mt-16 py-6 text-center text-[11px] tracking-[0.16em] text-zinc-500 uppercase">
-        ✦ MRUE APPLICATION • Official Portal ✦
+        ✦ VERTEX PRODUCTION • BY JOHN RUSSELL FERNANDEZ ✦
     </footer>
 
     <script>
         const SUPABASE_URL = 'https://zyhgfbtxxivhasguixpy.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_52s2qAhTmWoXHZBpW5mQPw_EplTWNgi';
         const HEADSHOTS_BUCKET = 'mrue-headshots';
-
         const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
         const STORAGE_KEYS = {
@@ -604,16 +555,22 @@
             REDEEM_HISTORY: 'mrue_redeem_history_v1',
             ADMIN_SESSION: 'mrue_admin_session_v1',
             ADMIN_EMAIL: 'mrue_admin_email_v1',
-            PORTAL_LOGO: 'mrue_portal_logo_url_v1'
+            PORTAL_LOGO: 'mrue_portal_logo_url_v1',
+            CUSTOM_CATEGORIES: 'mrue_custom_voting_categories_v1',
+            CATEGORY_VOTES: 'mrue_category_votes_v1'
         };
 
+        const DEFAULT_CATEGORIES = ['OFFICIAL HEADSHOT VOTING', "PEOPLE'S CHOICE AWARD"];
         const AUTHORIZED_ADMIN_EMAIL = 'g47608079@gmail.com';
-        const VOTE_COOLDOWN_MS = 50 * 60 * 1000;
 
         let countries = [];
         let applications = [];
         let redeemCodes = [];
+        let votingCategories = [...DEFAULT_CATEGORIES];
+        let activeVotingCategory = DEFAULT_CATEGORIES[0];
+        let categoryVotesMap = {}; // { [category]: { [appId]: number } }
         let votingCloseTime = '';
+        let voteCooldownMinutes = 50;
         let announcementText = '';
         let announcementActive = false;
         let featuredRedeemCode = '';
@@ -627,6 +584,35 @@
         let toastTimer = null;
         let realtimeChannel = null;
 
+        function loadLocalCategoryState() {
+            try {
+                const savedCats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_CATEGORIES) || '[]');
+                const merged = [...DEFAULT_CATEGORIES];
+                savedCats.forEach(c => {
+                    const norm = String(c || '').trim().toUpperCase();
+                    if (norm && !merged.includes(norm)) merged.push(norm);
+                });
+                votingCategories = merged;
+                if (!votingCategories.includes(activeVotingCategory)) activeVotingCategory = votingCategories[0];
+            } catch { votingCategories = [...DEFAULT_CATEGORIES]; }
+
+            try {
+                categoryVotesMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORY_VOTES) || '{}') || {};
+            } catch { categoryVotesMap = {}; }
+        }
+
+        function saveLocalCategoryState() {
+            const customOnly = votingCategories.filter(c => !DEFAULT_CATEGORIES.includes(c));
+            localStorage.setItem(STORAGE_KEYS.CUSTOM_CATEGORIES, JSON.stringify(customOnly));
+            localStorage.setItem(STORAGE_KEYS.CATEGORY_VOTES, JSON.stringify(categoryVotesMap));
+        }
+
+        function getCategoryVotes(category, app) {
+            const map = categoryVotesMap[category] || {};
+            if (typeof map[app.id] === 'number') return map[app.id];
+            return category === 'OFFICIAL HEADSHOT VOTING' ? Number(app.votes || 0) : 0;
+        }
+
         async function sha256Hex(text) {
             const enc = new TextEncoder().encode(String(text));
             const buf = await crypto.subtle.digest('SHA-256', enc);
@@ -635,10 +621,7 @@
 
         function getDeviceKey() {
             let key = localStorage.getItem(STORAGE_KEYS.REDEEM_DEVICE_KEY);
-            if (!key) {
-                key = 'dev_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36);
-                localStorage.setItem(STORAGE_KEYS.REDEEM_DEVICE_KEY, key);
-            }
+            if (!key) { key = 'dev_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36); localStorage.setItem(STORAGE_KEYS.REDEEM_DEVICE_KEY, key); }
             return key;
         }
 
@@ -656,39 +639,28 @@
 
         function renderFloatingWidgets() {
             const annEl = document.getElementById('floatingAnnouncement');
-            const annTxt = document.getElementById('floatingAnnouncementText');
             if (announcementActive && announcementText.trim()) {
-                annTxt.textContent = announcementText.trim();
+                document.getElementById('floatingAnnouncementText').textContent = announcementText.trim();
                 annEl.classList.remove('hidden');
-            } else {
-                annEl.classList.add('hidden');
-            }
+            } else annEl.classList.add('hidden');
 
             const revEl = document.getElementById('floatingRedeemReveal');
-            const revCode = document.getElementById('revealCodeValue');
             if (revealActive && featuredRedeemCode.trim()) {
-                revCode.textContent = featuredRedeemCode.trim().toUpperCase();
+                document.getElementById('revealCodeValue').textContent = featuredRedeemCode.trim().toUpperCase();
                 revEl.classList.remove('hidden');
-            } else {
-                revEl.classList.add('hidden');
-            }
+            } else revEl.classList.add('hidden');
         }
-
-        function dismissAnnouncement() { document.getElementById('floatingAnnouncement').classList.add('hidden'); }
-        function dismissRedeemReveal() { document.getElementById('floatingRedeemReveal').classList.add('hidden'); }
 
         function toggleRevealCode() {
             isCodeRevealed = !isCodeRevealed;
-            const el = document.getElementById('revealCodeValue');
-            const btn = document.getElementById('revealCodeBtn');
-            el.classList.toggle('revealed', isCodeRevealed);
-            btn.textContent = isCodeRevealed ? 'HIDE' : 'REVEAL';
+            document.getElementById('revealCodeValue').classList.toggle('revealed', isCodeRevealed);
+            document.getElementById('revealCodeBtn').textContent = isCodeRevealed ? 'HIDE' : 'REVEAL';
         }
 
         async function copyRevealedCode() {
             const code = (featuredRedeemCode || '').trim().toUpperCase();
             if (!code) return;
-            try { await navigator.clipboard.writeText(code); showToast('Copied', `${code} copied to clipboard.`, 'success'); }
+            try { await navigator.clipboard.writeText(code); showToast('Copied', `${code} copied.`, 'success'); }
             catch { showToast('Code', code, 'info'); }
         }
 
@@ -700,8 +672,8 @@
         }
 
         async function initApp() {
+            loadLocalCategoryState();
             generateStarfield();
-            bindShinyClickEffects();
             bindFileInputs();
             applyPortalLogo(portalLogoUrl);
             renderVoteBalances();
@@ -723,13 +695,11 @@
             const container = document.getElementById('starfield');
             for (let i = 0; i < 85; i++) {
                 const star = document.createElement('div');
-                const isBright = Math.random() > 0.72;
-                star.className = 'star' + (isBright ? ' bright' : '');
-                const size = isBright ? (2.2 + Math.random() * 1.4) : (1 + Math.random() * 1.4);
+                star.className = 'star' + (Math.random() > 0.72 ? ' bright' : '');
+                const size = 1 + Math.random() * 2.2;
                 star.style.width = `${size}px`; star.style.height = `${size}px`;
                 star.style.top = `${Math.random() * 100}%`; star.style.left = `${Math.random() * 100}%`;
                 star.style.animationDelay = `${(Math.random() * 3.5).toFixed(2)}s`;
-                star.style.animationDuration = `${(2.2 + Math.random() * 2.8).toFixed(2)}s`;
                 container.appendChild(star);
             }
             for (let j = 0; j < 2; j++) {
@@ -739,25 +709,6 @@
                 meteor.style.animationDelay = `${j * 3.8}s`;
                 container.appendChild(meteor);
             }
-        }
-
-        function bindShinyClickEffects() {
-            document.addEventListener('click', (e) => {
-                const btn = e.target.closest('.btn-glossy, .nav-tab, .country-btn');
-                if (!btn || btn.disabled) return;
-                const rect = btn.getBoundingClientRect();
-                const size = Math.max(rect.width, rect.height);
-                const ripple = document.createElement('span');
-                ripple.className = 'click-shine-ripple';
-                ripple.style.width = `${size}px`; ripple.style.height = `${size}px`;
-                ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
-                ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
-                btn.appendChild(ripple);
-                setTimeout(() => ripple.remove(), 680);
-                btn.classList.remove('btn-clicked-flash');
-                void btn.offsetWidth;
-                btn.classList.add('btn-clicked-flash');
-            });
         }
 
         function bindFileInputs() {
@@ -776,8 +727,8 @@
 
             document.getElementById('portalLogoInput').addEventListener('change', (e) => {
                 const file = e.target.files[0];
-                if (!file) { currentLogoFile = null; return; }
-                currentLogoFile = file;
+                currentLogoFile = file || null;
+                if (!file) return;
                 const reader = new FileReader();
                 reader.onload = (ev) => { document.getElementById('adminLogoPreview').src = ev.target.result; };
                 reader.readAsDataURL(file);
@@ -799,7 +750,7 @@
         }
 
         async function savePortalLogo() {
-            if (!sb || !currentLogoFile) return showToast('No File', 'Choose a PNG, JPG, JPEG, or WEBP image first.', 'error');
+            if (!sb || !currentLogoFile) return showToast('No File', 'Choose an image first.', 'error');
             const btn = document.getElementById('setLogoBtn');
             btn.disabled = true; btn.textContent = 'UPLOADING...';
             try {
@@ -808,13 +759,9 @@
                 if (error) throw error;
                 applyPortalLogo(publicUrl);
                 currentLogoFile = null;
-                document.getElementById('portalLogoInput').value = '';
-                showToast('Logo Updated', 'Portal logo saved to Supabase.', 'success');
-            } catch (err) {
-                showToast('Logo Failed', err.message, 'error');
-            } finally {
-                btn.disabled = false; btn.textContent = 'SET LOGO';
-            }
+                showToast('Logo Updated', 'Portal logo saved.', 'success');
+            } catch (err) { showToast('Logo Failed', err.message, 'error'); }
+            finally { btn.disabled = false; btn.textContent = 'SET LOGO'; }
         }
 
         async function resetPortalLogo() {
@@ -823,7 +770,7 @@
             if (error) return showToast('Error', error.message, 'error');
             localStorage.removeItem(STORAGE_KEYS.PORTAL_LOGO);
             applyPortalLogo('67b3ba5c.jpeg');
-            showToast('Logo Reset', 'Reverted to default logo.', 'info');
+            showToast('Logo Reset', 'Reverted to default.', 'info');
         }
 
         async function saveFloatingSettings() {
@@ -832,29 +779,86 @@
             const annActive = document.getElementById('adminAnnouncementActive').checked;
             const code = document.getElementById('adminRevealCodeInput').value.trim().toUpperCase();
             const revActive = document.getElementById('adminRevealActive').checked;
-
             try {
                 const { error } = await sb.from('portal_settings').upsert({
-                    id: 1,
-                    announcement_text: text,
-                    announcement_active: annActive,
-                    featured_redeem_code: code,
-                    reveal_active: revActive
+                    id: 1, announcement_text: text, announcement_active: annActive,
+                    featured_redeem_code: code, reveal_active: revActive
                 }, { onConflict: 'id' });
                 if (error) throw error;
-
-                announcementText = text;
-                announcementActive = annActive;
-                featuredRedeemCode = code;
-                revealActive = revActive;
+                announcementText = text; announcementActive = annActive;
+                featuredRedeemCode = code; revealActive = revActive;
                 isCodeRevealed = false;
                 document.getElementById('revealCodeValue').classList.remove('revealed');
                 document.getElementById('revealCodeBtn').textContent = 'REVEAL';
                 renderFloatingWidgets();
-                showToast('Saved', 'Floating announcement & code reveal updated.', 'success');
-            } catch (err) {
-                showToast('Error', err.message, 'error');
-            }
+                showToast('Saved', 'Floating settings updated.', 'success');
+            } catch (err) { showToast('Error', err.message, 'error'); }
+        }
+
+        async function saveVotingSettings() {
+            if (!sb) return;
+            const val = document.getElementById('votingCloseTimeInput').value;
+            const mins = Math.max(1, parseInt(document.getElementById('voteCooldownMinutesInput').value || '50', 10) || 50);
+            try {
+                const payload = { id: 1, voting_close_at: val ? new Date(val).toISOString() : null };
+                const { error } = await sb.from('portal_settings').upsert(payload, { onConflict: 'id' });
+                if (error) throw error;
+                votingCloseTime = val;
+                voteCooldownMinutes = mins;
+                localStorage.setItem('mrue_vote_cooldown_mins_v1', String(mins));
+                renderAdminVotingTime(); updateTimers(); renderVotings();
+                showToast('Saved', `Close time & ${mins}-min cooldown saved.`, 'success');
+            } catch (err) { showToast('Error', err.message, 'error'); }
+        }
+
+        async function resetAllVotesNow() {
+            if (!sb) return;
+            if (!confirm('Reset ALL votes across ALL categories to 0?')) return;
+            try {
+                const { error } = await sb.from('applications').update({ votes: 0 }).neq('id', '00000000-0000-0000-0000-000000000000');
+                if (error) throw error;
+                categoryVotesMap = {};
+                saveLocalCategoryState();
+                showToast('Votes Reset', 'All votes have been reset to 0.', 'success');
+                await syncAllFromSupabase(false);
+            } catch (err) { showToast('Reset Failed', err.message, 'error'); }
+        }
+
+        function createVotingCategory() {
+            const input = document.getElementById('newCategoryNameInput');
+            const name = input.value.trim().toUpperCase();
+            if (!name) return;
+            if (votingCategories.includes(name)) return showToast('Exists', 'Category already exists.', 'error');
+            votingCategories.push(name);
+            saveLocalCategoryState();
+            input.value = '';
+            renderCategoryTabs(); renderAdminPanel();
+            showToast('Category Created', `${name} added to VOTINGS.`, 'success');
+        }
+
+        function deleteVotingCategory(name) {
+            if (DEFAULT_CATEGORIES.includes(name)) return;
+            votingCategories = votingCategories.filter(c => c !== name);
+            delete categoryVotesMap[name];
+            if (activeVotingCategory === name) activeVotingCategory = DEFAULT_CATEGORIES[0];
+            saveLocalCategoryState();
+            renderCategoryTabs(); renderVotings(); renderAdminPanel();
+        }
+
+        function renderCategoryTabs() {
+            const wrap = document.getElementById('votingCategoryTabs');
+            wrap.innerHTML = votingCategories.map(cat => `
+                <button type="button" onclick="selectVotingCategory('${escapeJs(cat)}')" class="category-pill ${activeVotingCategory === cat ? 'active' : ''}">
+                    ${escapeHtml(cat)}
+                </button>
+            `).join('');
+            document.getElementById('activeCategoryBadge').textContent = `★ ${activeVotingCategory}`;
+            document.getElementById('votingSectionTitle').textContent = `${activeVotingCategory} — Candidates`;
+        }
+
+        function selectVotingCategory(cat) {
+            activeVotingCategory = cat;
+            renderCategoryTabs(); renderVotings();
         }
 
         async function syncAllFromSupabase(notify = false) {
@@ -872,63 +876,48 @@
 
                 countries = (cRes.data || []).map(row => ({ id: row.id, name: String(row.name || '').toUpperCase(), takenBy: row.taken_by ?? null }));
                 applications = (aRes.data || []).map((row, idx) => ({
-                    id: row.id,
-                    number: row.applicant_number ?? (idx + 1),
-                    discord: row.discord_user || '',
-                    roblox: row.roblox_user || '',
-                    email: row.email || '',
-                    country: String(row.country || '').toUpperCase(),
-                    rpName: row.rp_name || '',
-                    pictureUrl: row.picture_url || '',
-                    pictureFileName: row.picture_file_name || 'uploaded-image',
-                    headshotPublished: Boolean(row.headshot_published),
-                    headshotUrl: row.headshot_url || row.picture_url || '',
-                    votes: Number(row.votes || 0)
+                    id: row.id, number: row.applicant_number ?? (idx + 1),
+                    discord: row.discord_user || '', roblox: row.roblox_user || '', email: row.email || '',
+                    country: String(row.country || '').toUpperCase(), rpName: row.rp_name || '',
+                    pictureUrl: row.picture_url || '', headshotPublished: Boolean(row.headshot_published),
+                    headshotUrl: row.headshot_url || row.picture_url || '', votes: Number(row.votes || 0)
                 }));
                 redeemCodes = rRes.error ? [] : (rRes.data || []);
+
+                const savedMins = parseInt(localStorage.getItem('mrue_vote_cooldown_mins_v1') || '50', 10);
+                voteCooldownMinutes = savedMins > 0 ? savedMins : 50;
+                const minsInput = document.getElementById('voteCooldownMinutesInput');
+                if (minsInput) minsInput.value = voteCooldownMinutes;
 
                 if (sRes.data) {
                     if (sRes.data.logo_url) applyPortalLogo(sRes.data.logo_url);
                     const closeIso = sRes.data.voting_close_at || '';
                     votingCloseTime = closeIso ? toLocalDatetimeInputValue(closeIso) : '';
                     if (votingCloseTime) document.getElementById('votingCloseTimeInput').value = votingCloseTime;
-
                     announcementText = sRes.data.announcement_text || '';
                     announcementActive = Boolean(sRes.data.announcement_active);
                     featuredRedeemCode = sRes.data.featured_redeem_code || '';
                     revealActive = Boolean(sRes.data.reveal_active);
 
-                    const aInput = document.getElementById('adminAnnouncementInput');
-                    const aCheck = document.getElementById('adminAnnouncementActive');
-                    const rInput = document.getElementById('adminRevealCodeInput');
-                    const rCheck = document.getElementById('adminRevealActive');
-                    if (aInput) aInput.value = announcementText;
-                    if (aCheck) aCheck.checked = announcementActive;
-                    if (rInput) rInput.value = featuredRedeemCode;
-                    if (rCheck) rCheck.checked = revealActive;
+                    document.getElementById('adminAnnouncementInput').value = announcementText;
+                    document.getElementById('adminAnnouncementActive').checked = announcementActive;
+                    document.getElementById('adminRevealCodeInput').value = featuredRedeemCode;
+                    document.getElementById('adminRevealActive').checked = revealActive;
                 }
 
-                renderFloatingWidgets();
-                renderAll();
-                updateTimers();
+                renderFloatingWidgets(); renderAll(); updateTimers();
                 if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') loadAdminRequests();
-                if (notify) showToast('Synced', 'Latest data loaded from Supabase.', 'success');
-            } catch (err) {
-                showToast('Sync Error', err.message, 'error');
-            }
+                if (notify) showToast('Synced', 'Latest data loaded.', 'success');
+            } catch (err) { showToast('Sync Error', err.message, 'error'); }
         }
 
         function setupRealtimeSubscriptions() {
             if (!sb || realtimeChannel) return;
-            realtimeChannel = sb
-                .channel('mrue-portal-live')
+            realtimeChannel = sb.channel('mrue-portal-live')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'countries' }, () => syncAllFromSupabase(false))
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, () => syncAllFromSupabase(false))
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_settings' }, () => syncAllFromSupabase(false))
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'redeem_codes' }, () => syncAllFromSupabase(false))
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'admin_requests' }, () => {
-                    if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') loadAdminRequests();
-                })
                 .subscribe();
         }
 
@@ -948,26 +937,21 @@
 
         function showToast(title, message, type = 'info') {
             const banner = document.getElementById('toastBanner');
-            const dot = document.getElementById('toastDot');
             document.getElementById('toastTitle').textContent = title;
             document.getElementById('toastMessage').textContent = message;
-            dot.className = 'w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ' + (
+            document.getElementById('toastDot').className = 'w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ' + (
                 type === 'success' ? 'bg-emerald-400 shadow-[0_0_10px_#34d399]' :
                 type === 'error' ? 'bg-red-400 shadow-[0_0_10px_#f87171]' : 'bg-white'
             );
             banner.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(hideToast, 4500);
+            toastTimer = setTimeout(() => banner.classList.add('hidden'), 4500);
         }
-
-        function hideToast() { document.getElementById('toastBanner').classList.add('hidden'); }
 
         async function uploadImageToBucket(file, prefix = 'candidate') {
             const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
             const filePath = `${prefix}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-            const { error } = await sb.storage.from(HEADSHOTS_BUCKET).upload(filePath, file, {
-                cacheControl: '3600', upsert: false, contentType: file.type || 'image/jpeg'
-            });
+            const { error } = await sb.storage.from(HEADSHOTS_BUCKET).upload(filePath, file, { cacheControl: '3600', upsert: false, contentType: file.type || 'image/jpeg' });
             if (error) throw error;
             return sb.storage.from(HEADSHOTS_BUCKET).getPublicUrl(filePath).data.publicUrl;
         }
@@ -981,10 +965,8 @@
                 btn.type = 'button';
                 btn.className = 'country-btn' + (selectedCountry === c.name && !isTaken ? ' selected' : '');
                 btn.disabled = isTaken;
-                btn.innerHTML = isTaken
-                    ? `<span>${escapeHtml(c.name)}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-400">TAKEN</span>`
-                    : `<span>${escapeHtml(c.name)}</span>`;
-                btn.onclick = () => { selectedCountry = c.name; document.getElementById('countryErrorText').classList.add('hidden'); renderCountryButtons(); };
+                btn.innerHTML = isTaken ? `<span>${escapeHtml(c.name)}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-400">TAKEN</span>` : `<span>${escapeHtml(c.name)}</span>`;
+                btn.onclick = () => { selectedCountry = c.name; renderCountryButtons(); };
                 container.appendChild(btn);
             });
             document.getElementById('selectedCountryBadge').innerHTML = `Selected: <strong class="text-white">${selectedCountry ? escapeHtml(selectedCountry) : '—'}</strong>`;
@@ -993,8 +975,8 @@
         async function handleApplicationSubmit(e) {
             e.preventDefault();
             if (!sb || !selectedCountry || !currentAppImageFile) return showToast('Incomplete', 'Select a country and upload a picture.', 'error');
-            const submitBtn = document.getElementById('submitAppBtn');
-            submitBtn.disabled = true; submitBtn.textContent = 'UPLOADING...';
+            const btn = document.getElementById('submitAppBtn');
+            btn.disabled = true; btn.textContent = 'UPLOADING...';
             try {
                 const publicUrl = await uploadImageToBucket(currentAppImageFile, 'applications');
                 const { data: maxRows } = await sb.from('applications').select('applicant_number').order('applicant_number', { ascending: false }).limit(1);
@@ -1004,41 +986,28 @@
                     discord_user: document.getElementById('discordUser').value.trim(),
                     roblox_user: document.getElementById('robloxUser').value.trim(),
                     email: document.getElementById('emailUser').value.trim(),
-                    country: selectedCountry,
-                    rp_name: document.getElementById('rpName').value.trim(),
-                    picture_url: publicUrl,
-                    picture_file_name: currentAppImageFile.name,
-                    headshot_published: false,
-                    headshot_url: publicUrl,
-                    votes: 0
+                    country: selectedCountry, rp_name: document.getElementById('rpName').value.trim(),
+                    picture_url: publicUrl, headshot_published: false, headshot_url: publicUrl, votes: 0
                 });
                 if (insertErr) throw insertErr;
-                const { error: claimErr } = await sb.from('countries').update({ taken_by: nextNumber }).eq('name', selectedCountry);
-                if (claimErr) throw claimErr;
+                await sb.from('countries').update({ taken_by: nextNumber }).eq('name', selectedCountry);
                 document.getElementById('applicationForm').reset();
                 document.getElementById('appImagePreviewWrap').classList.add('hidden');
                 const claimed = selectedCountry; selectedCountry = ''; currentAppImageFile = null;
-                document.getElementById('appSuccessDetail').textContent = `Registered as Applicant #${nextNumber} representing ${claimed}.`;
+                document.getElementById('appSuccessDetail').textContent = `Registered as Applicant #${nextNumber} (${claimed}).`;
                 document.getElementById('appSuccessBanner').classList.remove('hidden');
-                showToast('Submitted!', `Applicant #${nextNumber} saved.`, 'success');
                 await syncAllFromSupabase(false);
-            } catch (err) {
-                showToast('Upload Failed', err.message, 'error');
-            } finally {
-                submitBtn.disabled = false; submitBtn.textContent = 'SUBMIT APPLICATION';
-            }
+            } catch (err) { showToast('Upload Failed', err.message, 'error'); }
+            finally { btn.disabled = false; btn.textContent = 'SUBMIT APPLICATION'; }
         }
 
         function renderHeadshots() {
             const grid = document.getElementById('headshotsGrid');
             const empty = document.getElementById('headshotsEmptyState');
             const published = applications.filter(a => a.headshotPublished);
-            grid.innerHTML = '';
             empty.classList.toggle('hidden', published.length > 0);
-            published.forEach(app => {
-                const card = document.createElement('div');
-                card.className = 'glossy-subcard overflow-hidden flex flex-col';
-                card.innerHTML = `
+            grid.innerHTML = published.map(app => `
+                <div class="glossy-subcard overflow-hidden flex flex-col">
                     <div class="relative aspect-[4/5] bg-black overflow-hidden">
                         <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-black/75 border border-white/25 text-white">${escapeHtml(app.country)}</span>
@@ -1047,9 +1016,8 @@
                         <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">Official Headshot</p>
                         <h3 class="text-base font-bold text-white mt-0.5">${escapeHtml(app.rpName)}</h3>
                     </div>
-                `;
-                grid.appendChild(card);
-            });
+                </div>
+            `).join('');
         }
 
         function isVotingClosed() { return votingCloseTime ? Date.now() >= new Date(votingCloseTime).getTime() : false; }
@@ -1057,121 +1025,106 @@
         function getRemainingCooldownMs() {
             const lastVote = parseInt(localStorage.getItem(STORAGE_KEYS.LAST_VOTE_TS) || '0', 10);
             if (!lastVote) return 0;
-            const rem = VOTE_COOLDOWN_MS - (Date.now() - lastVote);
+            const rem = (voteCooldownMinutes * 60 * 1000) - (Date.now() - lastVote);
             return rem > 0 ? rem : 0;
         }
 
-        function renderLeaderboard(published) {
-            const grid = document.getElementById('leaderboardGrid');
-            const empty = document.getElementById('leaderboardEmpty');
-            const sorted = [...published].sort((a, b) => b.votes - a.votes).slice(0, 3);
-            grid.innerHTML = '';
-            empty.classList.toggle('hidden', sorted.length > 0);
+        function renderVotings() {
+            renderCategoryTabs();
+            const labelEl = document.getElementById('voteCooldownLabel');
+            if (labelEl) labelEl.textContent = `${voteCooldownMinutes} ${voteCooldownMinutes === 1 ? 'minute' : 'minutes'}`;
 
+            const published = applications.filter(a => a.headshotPublished);
+            const sorted = [...published].sort((a, b) => getCategoryVotes(activeVotingCategory, b) - getCategoryVotes(activeVotingCategory, a));
+
+            const lbGrid = document.getElementById('leaderboardGrid');
+            const lbEmpty = document.getElementById('leaderboardEmpty');
+            const top3 = sorted.slice(0, 3);
+            lbEmpty.classList.toggle('hidden', top3.length > 0);
             const medals = [
-                { label: 'TOP 1', ring: 'border-amber-300/70 shadow-[0_0_24px_rgba(251,191,36,0.22)]', badge: 'bg-amber-300 text-black' },
-                { label: 'TOP 2', ring: 'border-zinc-200/60', badge: 'bg-zinc-200 text-black' },
-                { label: 'TOP 3', ring: 'border-amber-700/70', badge: 'bg-amber-700 text-white' }
+                { label: 'TOP 1', badge: 'bg-amber-300 text-black' },
+                { label: 'TOP 2', badge: 'bg-zinc-200 text-black' },
+                { label: 'TOP 3', badge: 'bg-amber-700 text-white' }
             ];
-
-            sorted.forEach((app, i) => {
-                const m = medals[i] || medals[2];
-                const card = document.createElement('div');
-                card.className = `glossy-subcard p-4 flex items-center gap-4 border ${m.ring}`;
-                card.innerHTML = `
-                    <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-16 h-20 rounded-xl object-cover border border-white/20 shrink-0">
-                    <div class="min-w-0 flex-1">
-                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold tracking-wider ${m.badge}">${m.label}</span>
-                        <p class="text-sm font-bold text-white truncate mt-1">${escapeHtml(app.rpName)}</p>
-                        <p class="text-[11px] text-zinc-400 uppercase tracking-wider truncate">${escapeHtml(app.country)}</p>
-                        <p class="text-xs font-extrabold text-emerald-300 mt-1">${app.votes} ${app.votes === 1 ? 'VOTE' : 'VOTES'}</p>
+            lbGrid.innerHTML = top3.map((app, i) => {
+                const v = getCategoryVotes(activeVotingCategory, app);
+                return `
+                    <div class="glossy-subcard p-4 flex items-center gap-4">
+                        <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-16 h-20 rounded-xl object-cover border border-white/20 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <span class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold ${medals[i].badge}">${medals[i].label}</span>
+                            <p class="text-sm font-bold text-white truncate mt-1">${escapeHtml(app.rpName)}</p>
+                            <p class="text-[11px] text-zinc-400 uppercase truncate">${escapeHtml(app.country)}</p>
+                            <p class="text-xs font-extrabold text-emerald-300 mt-1">${v} ${v === 1 ? 'VOTE' : 'VOTES'}</p>
+                        </div>
                     </div>
                 `;
-                grid.appendChild(card);
-            });
-        }
-
-        function renderVotings() {
-            const published = applications.filter(a => a.headshotPublished).sort((a, b) => b.votes - a.votes);
-            renderLeaderboard(published);
+            }).join('');
 
             const grid = document.getElementById('votingGrid');
             const empty = document.getElementById('votingEmptyState');
             const closed = isVotingClosed();
             const cooldownRem = getRemainingCooldownMs();
             const balance = getVoteBalance();
+            empty.classList.toggle('hidden', sorted.length > 0);
 
-            grid.innerHTML = '';
-            empty.classList.toggle('hidden', published.length > 0);
-
-            published.forEach(app => {
-                const freeBtnLabel = closed ? 'VOTING CLOSED' : (cooldownRem > 0 ? '50M COOLDOWN' : 'VOTE (50M)');
-                const card = document.createElement('div');
-                card.className = 'glossy-subcard overflow-hidden flex flex-col';
-                card.innerHTML = `
-                    <div class="relative aspect-[4/5] bg-black overflow-hidden">
-                        <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-black/75 border border-white/25 text-white">${escapeHtml(app.country)}</span>
-                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-black">${app.votes} VOTES</span>
-                    </div>
-                    <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
-                        <div class="text-center">
-                            <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">${escapeHtml(app.country)}</p>
-                            <h3 class="text-base font-bold text-white mt-0.5">${escapeHtml(app.rpName)}</h3>
+            grid.innerHTML = sorted.map(app => {
+                const v = getCategoryVotes(activeVotingCategory, app);
+                const freeBtnLabel = closed ? 'VOTING CLOSED' : (cooldownRem > 0 ? `${voteCooldownMinutes}M COOLDOWN` : `VOTE (${voteCooldownMinutes}M)`);
+                return `
+                    <div class="glossy-subcard overflow-hidden flex flex-col">
+                        <div class="relative aspect-[4/5] bg-black overflow-hidden">
+                            <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
+                            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase bg-black/75 border border-white/25 text-white">${escapeHtml(app.country)}</span>
+                            <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-black">${v} VOTES</span>
                         </div>
-
-                        <button type="button" onclick="castFreeVote('${escapeJs(app.id)}')" class="btn-glossy btn-primary-white w-full text-xs py-2.5" ${(closed || cooldownRem > 0) ? 'disabled' : ''}>
-                            ${freeBtnLabel}
-                        </button>
-
-                        <div class="flex gap-2">
-                            <input type="number" id="inputVote_${escapeHtml(app.id)}" min="1" max="${Math.max(balance, 1)}" placeholder="Input vote" class="glossy-input py-2 px-3 text-xs flex-1">
-                            <button type="button" onclick="castInputVotes('${escapeJs(app.id)}')" class="btn-glossy text-xs px-3 py-2 shrink-0" ${(closed || balance <= 0) ? 'disabled' : ''}>
-                                VOTE
-                            </button>
+                        <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+                            <div class="text-center">
+                                <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">${escapeHtml(activeVotingCategory)}</p>
+                                <h3 class="text-base font-bold text-white mt-0.5">${escapeHtml(app.rpName)}</h3>
+                            </div>
+                            <button type="button" onclick="castCategoryVote('${escapeJs(app.id)}', 1, true)" class="btn-glossy btn-primary-white w-full text-xs py-2.5" ${(closed || cooldownRem > 0) ? 'disabled' : ''}>${freeBtnLabel}</button>
+                            <div class="flex gap-2">
+                                <input type="number" id="inputVote_${escapeHtml(app.id)}" min="1" max="${Math.max(balance, 1)}" placeholder="Input vote" class="glossy-input py-2 px-3 text-xs flex-1">
+                                <button type="button" onclick="castCategoryInputVotes('${escapeJs(app.id)}')" class="btn-glossy text-xs px-3 py-2 shrink-0" ${(closed || balance <= 0) ? 'disabled' : ''}>VOTE</button>
+                            </div>
                         </div>
                     </div>
                 `;
-                grid.appendChild(card);
-            });
+            }).join('');
         }
 
-        async function castFreeVote(appId) {
-            if (!sb || isVotingClosed() || getRemainingCooldownMs() > 0) return;
+        async function castCategoryVote(appId, qty, isFree) {
+            if (!sb || isVotingClosed()) return;
+            if (isFree && getRemainingCooldownMs() > 0) return;
             const app = applications.find(a => String(a.id) === String(appId));
             if (!app) return;
+
             try {
-                const { error } = await sb.rpc('increment_vote_amount', { app_id: app.id, vote_qty: 1 });
-                if (error) throw error;
-                localStorage.setItem(STORAGE_KEYS.LAST_VOTE_TS, String(Date.now()));
-                showToast('Vote Recorded', `1 vote added to ${app.rpName}. 50-min cooldown started.`, 'success');
-                await syncAllFromSupabase(false);
-            } catch (err) {
-                showToast('Vote Failed', err.message, 'error');
-            }
+                if (activeVotingCategory === 'OFFICIAL HEADSHOT VOTING') {
+                    const { error } = await sb.rpc('increment_vote_amount', { app_id: app.id, vote_qty: qty });
+                    if (error) throw error;
+                    await syncAllFromSupabase(false);
+                } else {
+                    if (!categoryVotesMap[activeVotingCategory]) categoryVotesMap[activeVotingCategory] = {};
+                    categoryVotesMap[activeVotingCategory][app.id] = (categoryVotesMap[activeVotingCategory][app.id] || 0) + qty;
+                    saveLocalCategoryState();
+                    renderVotings();
+                }
+                if (isFree) localStorage.setItem(STORAGE_KEYS.LAST_VOTE_TS, String(Date.now()));
+                showToast('Vote Recorded', `+${qty} vote to ${app.rpName} (${activeVotingCategory}).`, 'success');
+            } catch (err) { showToast('Vote Failed', err.message, 'error'); }
         }
 
-        async function castInputVotes(appId) {
-            if (!sb || isVotingClosed()) return;
+        async function castCategoryInputVotes(appId) {
             const input = document.getElementById(`inputVote_${appId}`);
             const qty = parseInt(input?.value || '0', 10);
             const balance = getVoteBalance();
-            if (!qty || qty <= 0) return showToast('Invalid Input', 'Enter a vote number greater than 0.', 'error');
-            if (qty > balance) return showToast('Not Enough Votes', `You only have ${balance} votes available. Redeem a code first.`, 'error');
-
-            const app = applications.find(a => String(a.id) === String(appId));
-            if (!app) return;
-
-            try {
-                const { error } = await sb.rpc('increment_vote_amount', { app_id: app.id, vote_qty: qty });
-                if (error) throw error;
-                setVoteBalance(balance - qty);
-                input.value = '';
-                showToast('Votes Sent!', `${qty} votes added to ${app.rpName} (${app.country}).`, 'success');
-                await syncAllFromSupabase(false);
-            } catch (err) {
-                showToast('Vote Failed', err.message, 'error');
-            }
+            if (!qty || qty <= 0) return showToast('Invalid', 'Enter a vote number > 0.', 'error');
+            if (qty > balance) return showToast('Not Enough Votes', `You only have ${balance} votes.`, 'error');
+            await castCategoryVote(appId, qty, false);
+            setVoteBalance(balance - qty);
+            input.value = '';
         }
 
         async function handleRedeemSubmit(e) {
@@ -1179,42 +1132,30 @@
             if (!sb) return;
             const codeInput = document.getElementById('redeemCodeInput');
             const code = codeInput.value.trim().toUpperCase();
-            if (!code) return;
-
             const btn = document.getElementById('redeemSubmitBtn');
             btn.disabled = true; btn.textContent = 'REDEEMING...';
             try {
-                const { data, error } = await sb.rpc('redeem_code_votes', {
-                    input_code: code,
-                    input_key: getDeviceKey()
-                });
+                const { data, error } = await sb.rpc('redeem_code_votes', { input_code: code, input_key: getDeviceKey() });
                 if (error) throw error;
                 const row = Array.isArray(data) ? data[0] : data;
                 const granted = Number(row?.votes_granted || 0);
                 setVoteBalance(getVoteBalance() + granted);
-
                 const hist = JSON.parse(localStorage.getItem(STORAGE_KEYS.REDEEM_HISTORY) || '[]');
-                hist.unshift({ code, votes: granted, at: new Date().toLocaleTimeString() });
+                hist.unshift({ code, votes: granted });
                 localStorage.setItem(STORAGE_KEYS.REDEEM_HISTORY, JSON.stringify(hist.slice(0, 10)));
                 renderRedeemHistory();
-
                 codeInput.value = '';
-                showToast('Redeemed!', `You received +${granted} VOTES! Go to VOTINGS to use Input Vote.`, 'success');
-                await syncAllFromSupabase(false);
-            } catch (err) {
-                showToast('Redeem Failed', err.message, 'error');
-            } finally {
-                btn.disabled = false; btn.textContent = 'REDEEM CODE';
-            }
+                showToast('Redeemed!', `+${granted} VOTES added.`, 'success');
+            } catch (err) { showToast('Redeem Failed', err.message, 'error'); }
+            finally { btn.disabled = false; btn.textContent = 'REDEEM CODE'; }
         }
 
         function renderRedeemHistory() {
             const hist = JSON.parse(localStorage.getItem(STORAGE_KEYS.REDEEM_HISTORY) || '[]');
             const wrap = document.getElementById('redeemHistoryWrap');
-            const list = document.getElementById('redeemHistoryList');
             if (!hist.length) return wrap.classList.add('hidden');
             wrap.classList.remove('hidden');
-            list.innerHTML = hist.map(h => `
+            document.getElementById('redeemHistoryList').innerHTML = hist.map(h => `
                 <div class="flex justify-between px-3 py-2 rounded-lg bg-black/60 border border-white/10">
                     <span class="font-bold text-white">${escapeHtml(h.code)}</span>
                     <span class="text-emerald-300 font-semibold">+${h.votes} VOTES</span>
@@ -1227,36 +1168,24 @@
             const code = document.getElementById('newRedeemCodeInput').value.trim().toUpperCase();
             const voteCount = parseInt(document.getElementById('newRedeemVotesInput').value || '0', 10);
             const maxUses = parseInt(document.getElementById('newRedeemMaxUsesInput').value || '100', 10);
-            if (!code || voteCount <= 0) return showToast('Invalid', 'Enter a code and vote count (e.g. 50).', 'error');
-
-            try {
-                const { error } = await sb.from('redeem_codes').insert({
-                    code, vote_count: voteCount, max_uses: Math.max(1, maxUses), used_count: 0, is_active: true
-                });
-                if (error) throw error;
-                document.getElementById('newRedeemCodeInput').value = '';
-                showToast('Code Created', `${code} grants ${voteCount} votes.`, 'success');
-                await syncAllFromSupabase(false);
-            } catch (err) {
-                showToast('Error', err.message, 'error');
-            }
+            if (!code || voteCount <= 0) return;
+            const { error } = await sb.from('redeem_codes').insert({ code, vote_count: voteCount, max_uses: Math.max(1, maxUses), used_count: 0, is_active: true });
+            if (error) return showToast('Error', error.message, 'error');
+            document.getElementById('newRedeemCodeInput').value = '';
+            await syncAllFromSupabase(false);
         }
 
         async function deleteRedeemCode(id) {
             if (!sb) return;
-            const { error } = await sb.from('redeem_codes').delete().eq('id', id);
-            if (error) return showToast('Error', error.message, 'error');
+            await sb.from('redeem_codes').delete().eq('id', id);
             await syncAllFromSupabase(false);
         }
 
         function startTimers() { updateTimers(); setInterval(updateTimers, 1000); }
-
         function updateTimers() {
             const closeEl = document.getElementById('votingCloseCountdown');
-            if (!votingCloseTime) {
-                closeEl.textContent = 'No Close Time Set';
-                closeEl.className = 'text-sm font-semibold text-zinc-400 mt-1';
-            } else {
+            if (!votingCloseTime) { closeEl.textContent = 'No Close Time Set'; closeEl.className = 'text-sm font-semibold text-zinc-400 mt-1'; }
+            else {
                 const diff = new Date(votingCloseTime).getTime() - Date.now();
                 if (diff <= 0) { closeEl.textContent = 'Voting Closed'; closeEl.className = 'text-lg font-bold text-red-400 mt-0.5'; }
                 else {
@@ -1268,18 +1197,14 @@
                     closeEl.className = 'text-lg font-bold text-white tabular-nums mt-0.5';
                 }
             }
-
             const cooldownBox = document.getElementById('cooldownBox');
             const rem = getRemainingCooldownMs();
             if (rem > 0) {
                 cooldownBox.classList.remove('hidden');
-                const totalSec = Math.ceil(rem / 1000);
-                document.getElementById('voteCooldownTimer').textContent = `${pad(Math.floor(totalSec / 60))}:${pad(totalSec % 60)}`;
-            } else {
-                cooldownBox.classList.add('hidden');
-            }
+                const sec = Math.ceil(rem / 1000);
+                document.getElementById('voteCooldownTimer').textContent = `${pad(Math.floor(sec / 60))}:${pad(sec % 60)}`;
+            } else cooldownBox.classList.add('hidden');
         }
-
         function pad(n) { return String(n).padStart(2, '0'); }
 
         function setAdminAuthMode(mode) {
@@ -1288,7 +1213,6 @@
             const reqBtn = document.getElementById('authModeRequest');
             const submitBtn = document.getElementById('adminAuthSubmitBtn');
             document.getElementById('adminAuthError').classList.add('hidden');
-
             if (mode === 'login') {
                 loginBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider bg-white text-black transition';
                 reqBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-white transition';
@@ -1303,113 +1227,52 @@
         async function handleAdminAuth(e) {
             e.preventDefault();
             if (!sb) return;
-
             const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
             const pass = document.getElementById('adminPassInput').value.trim();
             const errEl = document.getElementById('adminAuthError');
-            const btn = document.getElementById('adminAuthSubmitBtn');
             errEl.classList.add('hidden');
-
             const pwHash = await sha256Hex(pass);
-            btn.disabled = true;
-
             try {
                 if (adminAuthMode === 'request') {
-                    const { error } = await sb.rpc('request_admin_access', {
-                        input_email: email,
-                        input_password_hash: pwHash,
-                        input_note: 'Requested via MRUE Admin Login'
-                    });
+                    const { error } = await sb.rpc('request_admin_access', { input_email: email, input_password_hash: pwHash, input_note: 'Requested via MRUE Admin Login' });
                     if (error) throw error;
-
-                    const subject = encodeURIComponent('MRUE Admin Access Request');
-                    const body = encodeURIComponent(`Please review admin access request for: ${email}`);
-                    window.open(`mailto:${AUTHORIZED_ADMIN_EMAIL}?subject=${subject}&body=${body}`, '_blank');
-
                     document.getElementById('adminAuthForm').reset();
-                    showToast('Request Sent', 'Waiting for owner approval in the Admin Panel.', 'success');
+                    showToast('Request Sent', 'Waiting for owner approval.', 'success');
                 } else {
-                    const { data, error } = await sb.rpc('verify_admin_login', {
-                        input_email: email,
-                        input_password_hash: pwHash
-                    });
+                    const { data, error } = await sb.rpc('verify_admin_login', { input_email: email, input_password_hash: pwHash });
                     if (error) throw error;
-
                     const row = Array.isArray(data) ? data[0] : data;
-                    if (!row?.authorized) {
-                        errEl.textContent = 'Invalid email or password, or request not yet approved.';
-                        errEl.classList.remove('hidden');
-                        return;
-                    }
-
+                    if (!row?.authorized) { errEl.textContent = 'Invalid email or password.'; errEl.classList.remove('hidden'); return; }
                     localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
                     localStorage.setItem(STORAGE_KEYS.ADMIN_EMAIL, row.email);
-                    document.getElementById('adminCurrentEmail').textContent = row.email;
                     document.getElementById('adminAuthForm').reset();
                     showAdminDashboard(true);
-                    await loadAdminRequests();
-                    showToast('Signed In', `Logged in as ${row.email} (${row.role}).`, 'success');
                 }
-            } catch (err) {
-                errEl.textContent = err.message || 'Authentication failed.';
-                errEl.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
-            }
+            } catch (err) { errEl.textContent = err.message; errEl.classList.remove('hidden'); }
         }
 
         async function loadAdminRequests() {
             if (!sb) return;
-            const list = document.getElementById('adminRequestsList');
-            const empty = document.getElementById('adminRequestsEmpty');
-            if (!list || !empty) return;
-
-            try {
-                const { data, error } = await sb
-                    .from('admin_requests')
-                    .select('id, requester_email, status, created_at')
-                    .order('created_at', { ascending: false });
-                if (error) throw error;
-
-                const rows = data || [];
-                empty.classList.toggle('hidden', rows.length > 0);
-                list.innerHTML = rows.map(r => {
-                    const isPending = r.status === 'pending';
-                    const badgeClass =
-                        r.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' :
-                        r.status === 'rejected' ? 'bg-red-500/20 text-red-300' :
-                        'bg-amber-500/20 text-amber-300';
-
-                    return `
-                        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-black/60 border border-white/10 text-xs">
-                            <div class="min-w-0">
-                                <p class="font-bold text-white break-all">${escapeHtml(r.requester_email)}</p>
-                                <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase ${badgeClass}">${escapeHtml(r.status)}</span>
-                            </div>
-                            ${isPending ? `
-                                <div class="flex gap-2 shrink-0">
-                                    <button type="button" onclick="reviewAdminRequest('${escapeJs(r.id)}', 'approved')" class="btn-glossy btn-primary-white text-[11px] px-3 py-1.5">Accept</button>
-                                    <button type="button" onclick="reviewAdminRequest('${escapeJs(r.id)}', 'rejected')" class="px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-red-300 text-[11px] font-semibold uppercase">Reject</button>
-                                </div>
-                            ` : ''}
+            const { data } = await sb.from('admin_requests').select('id, requester_email, status').order('created_at', { ascending: false });
+            const rows = data || [];
+            document.getElementById('adminRequestsEmpty').classList.toggle('hidden', rows.length > 0);
+            document.getElementById('adminRequestsList').innerHTML = rows.map(r => `
+                <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-black/60 border border-white/10 text-xs">
+                    <div><p class="font-bold text-white">${escapeHtml(r.requester_email)}</p><span class="text-[10px] uppercase text-zinc-400">${escapeHtml(r.status)}</span></div>
+                    ${r.status === 'pending' ? `
+                        <div class="flex gap-2">
+                            <button type="button" onclick="reviewAdminRequest('${escapeJs(r.id)}', 'approved')" class="btn-glossy btn-primary-white text-[11px] px-3 py-1.5">Accept</button>
+                            <button type="button" onclick="reviewAdminRequest('${escapeJs(r.id)}', 'rejected')" class="btn-glossy btn-danger-glossy text-[11px] px-3 py-1.5">Reject</button>
                         </div>
-                    `;
-                }).join('');
-            } catch (err) {
-                showToast('Requests Error', err.message || 'Could not load admin requests.', 'error');
-            }
+                    ` : ''}
+                </div>
+            `).join('');
         }
 
         async function reviewAdminRequest(reqId, decision) {
             if (!sb) return;
-            try {
-                const { error } = await sb.rpc('review_admin_request', { req_id: reqId, decision });
-                if (error) throw error;
-                showToast('Updated', `Request ${decision}.`, 'success');
-                await loadAdminRequests();
-            } catch (err) {
-                showToast('Error', err.message, 'error');
-            }
+            await sb.rpc('review_admin_request', { req_id: reqId, decision });
+            await loadAdminRequests();
         }
 
         function showAdminDashboard(show) {
@@ -1417,8 +1280,7 @@
             document.getElementById('adminDashboardView').classList.toggle('hidden', !show);
             if (show) {
                 document.getElementById('adminCurrentEmail').textContent = localStorage.getItem(STORAGE_KEYS.ADMIN_EMAIL) || AUTHORIZED_ADMIN_EMAIL;
-                renderAdminPanel();
-                loadAdminRequests();
+                renderAdminPanel(); loadAdminRequests();
             }
         }
 
@@ -1434,35 +1296,13 @@
             const parts = input.value.trim().split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
             const rows = parts.filter(name => !countries.some(c => c.name === name)).map(name => ({ name, taken_by: null }));
             if (!rows.length) return;
-            const { error } = await sb.from('countries').insert(rows);
-            if (error) return showToast('Error', error.message, 'error');
+            await sb.from('countries').insert(rows);
             input.value = '';
             await syncAllFromSupabase(false);
         }
 
-        async function releaseCountry(name) {
-            if (!sb) return;
-            await sb.from('countries').update({ taken_by: null }).eq('name', name);
-            await syncAllFromSupabase(false);
-        }
-
-        async function removeCountry(name) {
-            if (!sb) return;
-            const { error } = await sb.from('countries').delete().eq('name', name);
-            if (error) return showToast('Error', error.message, 'error');
-            await syncAllFromSupabase(false);
-        }
-
-        async function saveVotingCloseTime() {
-            if (!sb) return;
-            const val = document.getElementById('votingCloseTimeInput').value;
-            if (!val) return;
-            const { error } = await sb.from('portal_settings').upsert({ id: 1, voting_close_at: new Date(val).toISOString() }, { onConflict: 'id' });
-            if (error) return showToast('Error', error.message, 'error');
-            votingCloseTime = val;
-            renderAdminVotingTime(); updateTimers(); renderVotings();
-            showToast('Saved', 'Voting close time updated.', 'success');
-        }
+        async function releaseCountry(name) { await sb.from('countries').update({ taken_by: null }).eq('name', name); await syncAllFromSupabase(false); }
+        async function removeCountry(name) { await sb.from('countries').delete().eq('name', name); await syncAllFromSupabase(false); }
 
         function renderAdminVotingTime() {
             const el = document.getElementById('adminSavedVotingTime');
@@ -1475,60 +1315,46 @@
             renderAdminVotingTime();
             document.getElementById('adminLogoPreview').src = portalLogoUrl;
 
-            const rList = document.getElementById('adminRedeemCodesList');
-            rList.innerHTML = redeemCodes.map(r => `
-                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-xs">
-                    <div>
-                        <span class="font-extrabold text-white">${escapeHtml(r.code)}</span>
-                        <span class="text-emerald-300 ml-2">+${r.vote_count} votes</span>
-                        <span class="text-zinc-400 ml-2">(${r.used_count}/${r.max_uses} used)</span>
+            document.getElementById('adminCategoriesList').innerHTML = votingCategories.map(cat => {
+                const isDefault = DEFAULT_CATEGORIES.includes(cat);
+                return `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-xs">
+                        <span class="font-semibold text-white">${escapeHtml(cat)} ${isDefault ? '<span class="text-zinc-500 text-[10px]">(DEFAULT)</span>' : ''}</span>
+                        ${!isDefault ? `<button type="button" onclick="deleteVotingCategory('${escapeJs(cat)}')" class="px-2 py-1 rounded bg-red-500/15 text-red-300 text-[10px]">Delete</button>` : ''}
                     </div>
+                `;
+            }).join('');
+
+            document.getElementById('adminRedeemCodesList').innerHTML = redeemCodes.map(r => `
+                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-xs">
+                    <div><span class="font-extrabold text-white">${escapeHtml(r.code)}</span><span class="text-emerald-300 ml-2">+${r.vote_count} votes</span></div>
                     <button type="button" onclick="deleteRedeemCode('${escapeJs(r.id)}')" class="px-2 py-1 rounded bg-red-500/15 text-red-300 text-[10px]">Delete</button>
                 </div>
             `).join('');
 
-            const cList = document.getElementById('adminCountriesList');
-            cList.innerHTML = countries.map(c => `
+            document.getElementById('adminCountriesList').innerHTML = countries.map(c => `
                 <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-xs">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="font-semibold text-white truncate">${escapeHtml(c.name)}</span>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${c.takenBy ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${c.takenBy ? `Taken (#${c.takenBy})` : 'Available'}</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
+                    <span class="font-semibold text-white">${escapeHtml(c.name)} ${c.takenBy ? `<span class="text-amber-300">(#${c.takenBy})</span>` : '<span class="text-emerald-300">(Available)</span>'}</span>
+                    <div class="flex gap-1.5">
                         ${c.takenBy ? `<button type="button" onclick="releaseCountry('${escapeJs(c.name)}')" class="btn-glossy px-2 py-1 text-[10px]">Release</button>` : ''}
                         <button type="button" onclick="removeCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-red-500/15 text-[10px] text-red-300">Remove</button>
                     </div>
                 </div>
             `).join('');
 
-            const aList = document.getElementById('adminApplicantsList');
-            const aEmpty = document.getElementById('adminApplicantsEmpty');
-            document.getElementById('adminApplicantCountBadge').textContent = `${applications.length} ${applications.length === 1 ? 'Applicant' : 'Applicants'}`;
-            aEmpty.classList.toggle('hidden', applications.length > 0);
-            aList.innerHTML = applications.map(app => `
-                <div class="glossy-subcard p-5 sm:p-6 flex flex-col md:flex-row gap-6">
-                    <div class="w-full md:w-44 shrink-0">
-                        <div class="aspect-[4/5] rounded-xl overflow-hidden bg-black border border-white/15">
-                            <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
-                        </div>
-                    </div>
+            document.getElementById('adminApplicantCountBadge').textContent = `${applications.length} Applicants`;
+            document.getElementById('adminApplicantsEmpty').classList.toggle('hidden', applications.length > 0);
+            document.getElementById('adminApplicantsList').innerHTML = applications.map(app => `
+                <div class="glossy-subcard p-5 flex flex-col md:flex-row gap-6">
+                    <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full md:w-36 aspect-[4/5] rounded-xl object-cover border border-white/15 shrink-0">
                     <div class="flex-1 flex flex-col justify-between gap-4">
                         <div>
-                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-                                <span class="text-base font-extrabold tracking-wider text-white">APPLICANT #${app.number} • ${app.votes} VOTES</span>
-                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${app.headshotPublished ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-zinc-300'}">${app.headshotPublished ? 'Published' : 'Pending Headshot'}</span>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">DISCORD</span><span class="text-white">${escapeHtml(app.discord)}</span></div>
-                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">ROBLOX</span><span class="text-white">${escapeHtml(app.roblox)}</span></div>
-                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">EMAIL</span><span class="text-white break-all">${escapeHtml(app.email)}</span></div>
-                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">COUNTRY</span><span class="text-white">${escapeHtml(app.country)}</span></div>
-                                <div class="p-3 rounded-lg bg-black/50 sm:col-span-2"><span class="text-zinc-500 block text-[10px]">RP NAME</span><span class="text-white">${escapeHtml(app.rpName)}</span></div>
-                            </div>
+                            <p class="text-sm font-extrabold text-white">APPLICANT #${app.number} • ${app.votes} VOTES</p>
+                            <p class="text-xs text-zinc-400 mt-1">${escapeHtml(app.rpName)} • ${escapeHtml(app.country)}</p>
                         </div>
-                        <div class="pt-3 border-t border-white/10 flex flex-wrap gap-2 justify-end">
-                            <button type="button" onclick="togglePublishHeadshot('${escapeJs(app.id)}', true)" class="btn-glossy btn-primary-white text-xs px-4 py-2.5">${app.headshotPublished ? 'UPDATE HEADSHOT' : 'UPLOAD HEADSHOT'}</button>
-                            ${app.headshotPublished ? `<button type="button" onclick="togglePublishHeadshot('${escapeJs(app.id)}', false)" class="btn-glossy text-xs px-4 py-2.5">Unpublish</button>` : ''}
+                        <div class="flex flex-wrap gap-2 justify-end">
+                            <button type="button" onclick="togglePublishHeadshot('${escapeJs(app.id)}', true)" class="btn-glossy btn-primary-white text-xs px-4 py-2">${app.headshotPublished ? 'UPDATE HEADSHOT' : 'UPLOAD HEADSHOT'}</button>
+                            ${app.headshotPublished ? `<button type="button" onclick="togglePublishHeadshot('${escapeJs(app.id)}', false)" class="btn-glossy text-xs px-4 py-2">Unpublish</button>` : ''}
                         </div>
                     </div>
                 </div>
@@ -1536,12 +1362,9 @@
         }
 
         async function togglePublishHeadshot(appId, publish) {
-            if (!sb) return;
             const app = applications.find(a => String(a.id) === String(appId));
             if (!app) return;
-            const { error } = await sb.from('applications').update({ headshot_published: publish, headshot_url: app.headshotUrl || app.pictureUrl }).eq('id', app.id);
-            if (error) return showToast('Error', error.message, 'error');
-            showToast(publish ? 'Published' : 'Unpublished', `${app.rpName} updated.`, 'success');
+            await sb.from('applications').update({ headshot_published: publish, headshot_url: app.headshotUrl || app.pictureUrl }).eq('id', app.id);
             await syncAllFromSupabase(false);
         }
 
@@ -1550,9 +1373,7 @@
             if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') renderAdminPanel();
         }
 
-        function escapeHtml(str) {
-            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-        }
+        function escapeHtml(str) { return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
         function escapeJs(str) { return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 
         window.addEventListener('DOMContentLoaded', initApp);
