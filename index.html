@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VERTEX PRODUCTION</title>
+    <title>MRUE APPLICATION — Official Portal</title>
     <link id="dynamicFavicon" rel="icon" type="image/jpeg" href="67b3ba5c.jpeg">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -174,7 +174,6 @@
         </div>
     </header>
 
-    <!-- Floating Widgets -->
     <div id="floatingStack" class="floating-stack">
         <div id="floatingAnnouncement" class="floating-widget hidden">
             <div class="flex items-start justify-between gap-3">
@@ -201,7 +200,6 @@
         </div>
     </div>
 
-    <!-- Toast -->
     <div id="toastBanner" class="fixed bottom-5 left-5 z-50 max-w-sm w-[calc(100%-2.5rem)] hidden">
         <div class="glossy-card p-4 border-white/30 flex items-start gap-3 shadow-2xl">
             <div id="toastDot" class="w-2.5 h-2.5 rounded-full bg-white mt-1.5 shrink-0"></div>
@@ -214,7 +212,6 @@
     </div>
 
     <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-        <!-- 1. APPLICATION TAB -->
         <section id="tab-application" class="tab-panel active">
             <div class="max-w-3xl mx-auto glossy-card p-6 sm:p-10">
                 <div class="border-b border-white/10 pb-6 mb-8">
@@ -274,7 +271,6 @@
             </div>
         </section>
 
-        <!-- 2. VOTINGS TAB -->
         <section id="tab-votings" class="tab-panel">
             <div class="glossy-card p-6 sm:p-10 space-y-8">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-white/10 pb-6">
@@ -327,7 +323,6 @@
             </div>
         </section>
 
-        <!-- 3. HEADSHOTS TAB -->
         <section id="tab-headshots" class="tab-panel">
             <div class="glossy-card p-6 sm:p-10">
                 <div class="border-b border-white/10 pb-6 mb-8">
@@ -339,7 +334,6 @@
             </div>
         </section>
 
-        <!-- 4. REDEEM TAB -->
         <section id="tab-redeem" class="tab-panel">
             <div class="max-w-xl mx-auto glossy-card p-6 sm:p-10 space-y-6">
                 <div class="border-b border-white/10 pb-5">
@@ -367,7 +361,6 @@
             </div>
         </section>
 
-        <!-- 5. ADMIN TAB -->
         <section id="tab-admin" class="tab-panel">
             <div id="adminLoginView" class="max-w-md mx-auto glossy-card p-8 sm:p-10 mt-6">
                 <div class="text-center mb-8">
@@ -491,14 +484,17 @@
                 </div>
 
                 <div class="glossy-card p-6 sm:p-8 space-y-5">
-                    <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Create Redeem Code</h3>
+                    <div>
+                        <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Create &amp; Update Redeem Code</h3>
+                        <p class="text-xs text-zinc-400 mt-1">Puwede mong i-edit anumang oras ang <strong>Vote Count</strong> at <strong>Slots (Max Uses)</strong> ng existing codes.</p>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <input type="text" id="newRedeemCodeInput" class="glossy-input uppercase" placeholder="CODE (e.g. MRUE50)">
-                        <input type="number" id="newRedeemVotesInput" class="glossy-input" min="1" value="50">
-                        <input type="number" id="newRedeemMaxUsesInput" class="glossy-input" min="1" value="100">
+                        <input type="number" id="newRedeemVotesInput" class="glossy-input" min="1" value="50" placeholder="Votes">
+                        <input type="number" id="newRedeemMaxUsesInput" class="glossy-input" min="1" value="100" placeholder="Slots (Max Uses)">
                     </div>
                     <button type="button" onclick="createRedeemCode()" class="btn-glossy btn-primary-white px-6 py-3">CREATE REDEEM CODE</button>
-                    <div id="adminRedeemCodesList" class="space-y-2 pt-2"></div>
+                    <div id="adminRedeemCodesList" class="space-y-3 pt-2"></div>
                 </div>
 
                 <div class="glossy-card p-6 sm:p-8">
@@ -526,7 +522,7 @@
     </main>
 
     <footer class="relative z-10 border-t border-white/10 mt-16 py-6 text-center text-[11px] tracking-[0.16em] text-zinc-500 uppercase">
-        ✦ VERTEX PRODUCTION • BY JOHN RUSSELL FERNANDEZ ✦
+        ✦ MRUE APPLICATION • Official Portal ✦
     </footer>
 
     <script>
@@ -543,8 +539,7 @@
             ADMIN_SESSION: 'mrue_admin_session_v1',
             ADMIN_EMAIL: 'mrue_admin_email_v1',
             PORTAL_LOGO: 'mrue_portal_logo_url_v1',
-            CUSTOM_CATEGORIES: 'mrue_custom_voting_categories_v1',
-            CATEGORY_VOTES: 'mrue_category_votes_v1'
+            CUSTOM_CATEGORIES: 'mrue_custom_voting_categories_v1'
         };
 
         const DEFAULT_CATEGORIES = ['OFFICIAL HEADSHOT VOTING', "PEOPLE'S CHOICE AWARD"];
@@ -571,32 +566,11 @@
         let toastTimer = null;
         let realtimeChannel = null;
 
-        function loadLocalCategoryState() {
-            try {
-                const savedCats = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_CATEGORIES) || '[]');
-                const merged = [...DEFAULT_CATEGORIES];
-                savedCats.forEach(c => {
-                    const norm = String(c || '').trim().toUpperCase();
-                    if (norm && !merged.includes(norm)) merged.push(norm);
-                });
-                votingCategories = merged;
-                if (!votingCategories.includes(activeVotingCategory)) activeVotingCategory = votingCategories[0];
-            } catch { votingCategories = [...DEFAULT_CATEGORIES]; }
-
-            try { categoryVotesMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORY_VOTES) || '{}') || {}; }
-            catch { categoryVotesMap = {}; }
-        }
-
-        function saveLocalCategoryState() {
-            const customOnly = votingCategories.filter(c => !DEFAULT_CATEGORIES.includes(c));
-            localStorage.setItem(STORAGE_KEYS.CUSTOM_CATEGORIES, JSON.stringify(customOnly));
-            localStorage.setItem(STORAGE_KEYS.CATEGORY_VOTES, JSON.stringify(categoryVotesMap));
-        }
-
         function getCategoryVotes(category, app) {
-            const map = categoryVotesMap[category] || {};
+            const normCat = String(category || '').toUpperCase();
+            const map = categoryVotesMap[normCat] || {};
             if (typeof map[app.id] === 'number') return map[app.id];
-            return category === 'OFFICIAL HEADSHOT VOTING' ? Number(app.votes || 0) : 0;
+            return normCat === 'OFFICIAL HEADSHOT VOTING' ? Number(app.votes || 0) : 0;
         }
 
         async function sha256Hex(text) {
@@ -658,7 +632,6 @@
         }
 
         async function initApp() {
-            loadLocalCategoryState();
             generateStarfield();
             bindFileInputs();
             applyPortalLogo(portalLogoUrl);
@@ -786,7 +759,7 @@
             const val = document.getElementById('votingCloseTimeInput').value;
             const mins = Math.max(1, parseInt(document.getElementById('voteCooldownMinutesInput').value || '50', 10) || 50);
             try {
-                const payload = { id: 1, voting_close_at: val ? new Date(val).toISOString() : null };
+                const payload = { id: 1, voting_close_at: val ? new Date(val).toISOString() : null, vote_cooldown_minutes: mins };
                 const { error } = await sb.from('portal_settings').upsert(payload, { onConflict: 'id' });
                 if (error) throw error;
                 votingCloseTime = val;
@@ -801,34 +774,35 @@
             if (!sb) return;
             if (!confirm('Reset ALL votes across ALL categories to 0?')) return;
             try {
-                const { error } = await sb.from('applications').update({ votes: 0 }).neq('id', '00000000-0000-0000-0000-000000000000');
+                const { error } = await sb.rpc('reset_all_votes');
                 if (error) throw error;
                 categoryVotesMap = {};
-                saveLocalCategoryState();
-                showToast('Votes Reset', 'All votes have been reset to 0.', 'success');
+                showToast('Votes Reset', 'All votes across all categories have been reset to 0.', 'success');
                 await syncAllFromSupabase(false);
             } catch (err) { showToast('Reset Failed', err.message, 'error'); }
         }
 
-        function createVotingCategory() {
+        async function createVotingCategory() {
+            if (!sb) return;
             const input = document.getElementById('newCategoryNameInput');
             const name = input.value.trim().toUpperCase();
             if (!name) return;
             if (votingCategories.includes(name)) return showToast('Exists', 'Category already exists.', 'error');
-            votingCategories.push(name);
-            saveLocalCategoryState();
-            input.value = '';
-            renderCategoryTabs(); renderAdminPanel();
-            showToast('Category Created', `${name} added to VOTINGS.`, 'success');
+            try {
+                const { error } = await sb.from('voting_categories').insert({ name, is_default: false });
+                if (error) throw error;
+                input.value = '';
+                showToast('Category Created', `${name} added to VOTINGS.`, 'success');
+                await syncAllFromSupabase(false);
+            } catch (err) { showToast('Error', err.message, 'error'); }
         }
 
-        function deleteVotingCategory(name) {
-            if (DEFAULT_CATEGORIES.includes(name)) return;
-            votingCategories = votingCategories.filter(c => c !== name);
-            delete categoryVotesMap[name];
+        async function deleteVotingCategory(name) {
+            if (!sb || DEFAULT_CATEGORIES.includes(name)) return;
+            const { error } = await sb.from('voting_categories').delete().eq('name', name);
+            if (error) return showToast('Error', error.message, 'error');
             if (activeVotingCategory === name) activeVotingCategory = DEFAULT_CATEGORIES[0];
-            saveLocalCategoryState();
-            renderCategoryTabs(); renderVotings(); renderAdminPanel();
+            await syncAllFromSupabase(false);
         }
 
         function renderCategoryTabs() {
@@ -850,11 +824,13 @@
         async function syncAllFromSupabase(notify = false) {
             if (!sb) return;
             try {
-                const [cRes, aRes, sRes, rRes] = await Promise.all([
+                const [cRes, aRes, sRes, rRes, vcRes, cvRes] = await Promise.all([
                     sb.from('countries').select('*').order('name', { ascending: true }),
                     sb.from('applications').select('*').order('votes', { ascending: false }),
                     sb.from('portal_settings').select('*').eq('id', 1).maybeSingle(),
-                    sb.from('redeem_codes').select('*').order('created_at', { ascending: false })
+                    sb.from('redeem_codes').select('*').order('created_at', { ascending: false }),
+                    sb.from('voting_categories').select('*').order('created_at', { ascending: true }),
+                    sb.from('category_votes').select('*')
                 ]);
                 if (cRes.error) throw cRes.error;
                 if (aRes.error) throw aRes.error;
@@ -876,7 +852,27 @@
                 }));
                 redeemCodes = rRes.error ? [] : (rRes.data || []);
 
-                const savedMins = parseInt(localStorage.getItem('mrue_vote_cooldown_mins_v1') || '50', 10);
+                const mergedCats = [...DEFAULT_CATEGORIES];
+                if (!vcRes.error && vcRes.data) {
+                    vcRes.data.forEach(row => {
+                        const norm = String(row.name || '').trim().toUpperCase();
+                        if (norm && !mergedCats.includes(norm)) mergedCats.push(norm);
+                    });
+                }
+                votingCategories = mergedCats;
+                if (!votingCategories.includes(activeVotingCategory)) activeVotingCategory = votingCategories[0];
+
+                const nextMap = {};
+                if (!cvRes.error && cvRes.data) {
+                    cvRes.data.forEach(row => {
+                        const cat = String(row.category_name || '').trim().toUpperCase();
+                        if (!nextMap[cat]) nextMap[cat] = {};
+                        nextMap[cat][row.application_id] = Number(row.votes || 0);
+                    });
+                }
+                categoryVotesMap = nextMap;
+
+                const savedMins = sRes.data?.vote_cooldown_minutes || parseInt(localStorage.getItem('mrue_vote_cooldown_mins_v1') || '50', 10);
                 voteCooldownMinutes = savedMins > 0 ? savedMins : 50;
                 const minsInput = document.getElementById('voteCooldownMinutesInput');
                 if (minsInput) minsInput.value = voteCooldownMinutes;
@@ -910,6 +906,8 @@
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, () => syncAllFromSupabase(false))
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_settings' }, () => syncAllFromSupabase(false))
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'redeem_codes' }, () => syncAllFromSupabase(false))
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'voting_categories' }, () => syncAllFromSupabase(false))
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'category_votes' }, () => syncAllFromSupabase(false))
                 .subscribe();
         }
 
@@ -1093,19 +1091,20 @@
             if (!app) return;
 
             try {
-                if (activeVotingCategory === 'OFFICIAL HEADSHOT VOTING') {
-                    const { error } = await sb.rpc('increment_vote_amount', { app_id: app.id, vote_qty: qty });
-                    if (error) throw error;
-                    await syncAllFromSupabase(false);
-                } else {
-                    if (!categoryVotesMap[activeVotingCategory]) categoryVotesMap[activeVotingCategory] = {};
-                    categoryVotesMap[activeVotingCategory][app.id] = (categoryVotesMap[activeVotingCategory][app.id] || 0) + qty;
-                    saveLocalCategoryState();
-                    renderVotings();
-                }
+                const { error } = await sb.rpc('increment_category_vote', {
+                    input_category: activeVotingCategory,
+                    app_id: app.id,
+                    vote_qty: qty
+                });
+                if (error) throw error;
                 if (isFree) localStorage.setItem(STORAGE_KEYS.LAST_VOTE_TS, String(Date.now()));
+                await syncAllFromSupabase(false);
                 showToast('Vote Recorded', `+${qty} vote to ${app.rpName} (${activeVotingCategory}).`, 'success');
-            } catch (err) { showToast('Vote Failed', err.message, 'error'); }
+                return true;
+            } catch (err) {
+                showToast('Vote Failed', err.message, 'error');
+                return false;
+            }
         }
 
         async function castCategoryInputVotes(appId) {
@@ -1114,9 +1113,11 @@
             const balance = getVoteBalance();
             if (!qty || qty <= 0) return showToast('Invalid', 'Enter a vote number > 0.', 'error');
             if (qty > balance) return showToast('Not Enough Votes', `You only have ${balance} votes.`, 'error');
-            await castCategoryVote(appId, qty, false);
-            setVoteBalance(balance - qty);
-            input.value = '';
+            const ok = await castCategoryVote(appId, qty, false);
+            if (ok) {
+                setVoteBalance(balance - qty);
+                input.value = '';
+            }
         }
 
         async function handleRedeemSubmit(e) {
@@ -1160,10 +1161,22 @@
             const code = document.getElementById('newRedeemCodeInput').value.trim().toUpperCase();
             const voteCount = parseInt(document.getElementById('newRedeemVotesInput').value || '0', 10);
             const maxUses = parseInt(document.getElementById('newRedeemMaxUsesInput').value || '100', 10);
-            if (!code || voteCount <= 0) return;
+            if (!code || voteCount <= 0) return showToast('Invalid', 'Enter a code and valid vote count.', 'error');
             const { error } = await sb.from('redeem_codes').insert({ code, vote_count: voteCount, max_uses: Math.max(1, maxUses), used_count: 0, is_active: true });
             if (error) return showToast('Error', error.message, 'error');
             document.getElementById('newRedeemCodeInput').value = '';
+            showToast('Created', `${code} added (+${voteCount} votes, ${Math.max(1, maxUses)} slots).`, 'success');
+            await syncAllFromSupabase(false);
+        }
+
+        async function updateRedeemCode(id) {
+            if (!sb) return;
+            const votes = parseInt(document.getElementById(`editVotes_${id}`)?.value || '0', 10);
+            const slots = parseInt(document.getElementById(`editSlots_${id}`)?.value || '0', 10);
+            if (votes <= 0 || slots <= 0) return showToast('Invalid', 'Votes and Slots must be greater than 0.', 'error');
+            const { error } = await sb.from('redeem_codes').update({ vote_count: votes, max_uses: slots }).eq('id', id);
+            if (error) return showToast('Update Failed', error.message, 'error');
+            showToast('Updated', `Redeem code updated (+${votes} votes, ${slots} slots).`, 'success');
             await syncAllFromSupabase(false);
         }
 
@@ -1318,9 +1331,25 @@
             }).join('');
 
             document.getElementById('adminRedeemCodesList').innerHTML = redeemCodes.map(r => `
-                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-black/60 border border-white/10 text-xs">
-                    <div><span class="font-extrabold text-white">${escapeHtml(r.code)}</span><span class="text-emerald-300 ml-2">+${r.vote_count} votes</span></div>
-                    <button type="button" onclick="deleteRedeemCode('${escapeJs(r.id)}')" class="px-2 py-1 rounded bg-red-500/15 text-red-300 text-[10px]">Delete</button>
+                <div class="p-3 rounded-xl bg-black/60 border border-white/10 text-xs space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-extrabold text-white tracking-wider text-sm">${escapeHtml(r.code)}</span>
+                        <span class="text-zinc-400">Used: <strong class="text-white">${Number(r.used_count || 0)}</strong> / ${Number(r.max_uses || 0)}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-end">
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 mb-1">VOTE COUNT</label>
+                            <input type="number" id="editVotes_${escapeHtml(r.id)}" min="1" value="${Number(r.vote_count || 1)}" class="glossy-input py-2 px-3 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-zinc-400 mb-1">SLOTS (MAX USES)</label>
+                            <input type="number" id="editSlots_${escapeHtml(r.id)}" min="1" value="${Number(r.max_uses || 1)}" class="glossy-input py-2 px-3 text-xs">
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="updateRedeemCode('${escapeJs(r.id)}')" class="btn-glossy btn-primary-white text-[11px] py-2 px-3 flex-1">UPDATE</button>
+                            <button type="button" onclick="deleteRedeemCode('${escapeJs(r.id)}')" class="btn-glossy btn-danger-glossy text-[11px] py-2 px-3">Delete</button>
+                        </div>
+                    </div>
                 </div>
             `).join('');
 
@@ -1329,7 +1358,7 @@
                     <span class="font-semibold text-white">${escapeHtml(c.name)} ${c.takenBy ? `<span class="text-amber-300">(#${c.takenBy})</span>` : '<span class="text-emerald-300">(Available)</span>'}</span>
                     <div class="flex gap-1.5">
                         ${c.takenBy ? `<button type="button" onclick="releaseCountry('${escapeJs(c.name)}')" class="btn-glossy px-2 py-1 text-[10px]">Release</button>` : ''}
-                        <button type="button" onclick="removeCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-red-500/15 text-red-300 text-[10px]">Remove</button>
+                        <button type="button" onclick="removeCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-red-500/15 text-[10px] text-red-300">Remove</button>
                     </div>
                 </div>
             `).join('');
