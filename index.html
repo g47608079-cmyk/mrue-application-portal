@@ -4,8 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MRUE APPLICATION — Official Portal</title>
-    <!-- NOTE: Keep '67b3ba5c.jpeg' in the exact same folder as index.html when uploading to GitHub -->
-    <link rel="icon" type="image/jpeg" href="67b3ba5c.jpeg">
+    <link id="dynamicFavicon" rel="icon" type="image/jpeg" href="67b3ba5c.jpeg">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,9 +26,7 @@
             position: relative;
         }
 
-        /* =========================================================
-           GLOWING STARFIELD & SHOOTING STARS
-        ========================================================= */
+        /* Glowing Starfield */
         .stars-layer {
             position: fixed;
             inset: 0;
@@ -93,9 +90,7 @@
             100% { opacity: 1; transform: scale(1.1); }
         }
 
-        /* =========================================================
-           GLOSSY GLASSMORPHIC CARDS WITH SHINING EDGE
-        ========================================================= */
+        /* Glossy Cards */
         .glossy-card {
             position: relative;
             overflow: hidden;
@@ -150,9 +145,7 @@
             transform: translateY(-2px);
         }
 
-        /* =========================================================
-           GLOSSY INPUTS
-        ========================================================= */
+        /* Inputs */
         .glossy-input {
             width: 100%;
             padding: 13px 16px;
@@ -174,9 +167,7 @@
             color: rgba(255, 255, 255, 0.32);
         }
 
-        /* =========================================================
-           SHINY BUTTONS (HOVER + CLICK FLASH + RIPPLE)
-        ========================================================= */
+        /* Shiny Buttons */
         .btn-glossy,
         .nav-tab,
         .country-btn {
@@ -185,7 +176,6 @@
             isolation: isolate;
         }
 
-        /* Shiny light sweep on hover */
         .btn-glossy::after,
         .nav-tab::after,
         .country-btn::after {
@@ -215,7 +205,6 @@
             transition: left 0.65s ease;
         }
 
-        /* Click shiny burst ripple */
         .click-shine-ripple {
             position: absolute;
             border-radius: 50%;
@@ -266,16 +255,8 @@
             transform: translateY(-1px);
         }
 
-        .btn-glossy:active:not(:disabled) {
-            transform: scale(0.97);
-        }
-
-        .btn-glossy:disabled {
-            opacity: 0.36;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-        }
+        .btn-glossy:active:not(:disabled) { transform: scale(0.97); }
+        .btn-glossy:disabled { opacity: 0.36; cursor: not-allowed; transform: none; box-shadow: none; }
 
         .btn-primary-white {
             background: linear-gradient(180deg, #ffffff 0%, #dcdce2 100%);
@@ -290,7 +271,6 @@
             color: #000000;
         }
 
-        /* Nav Tab Buttons */
         .nav-tab {
             padding: 10px 18px;
             border-radius: 10px;
@@ -319,7 +299,6 @@
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 0 22px rgba(255, 255, 255, 0.22);
         }
 
-        /* Country Boxed Buttons */
         .country-btn {
             padding: 12px 20px;
             border-radius: 12px;
@@ -357,7 +336,6 @@
             cursor: not-allowed;
         }
 
-        /* Shining Header Title */
         .shine-title {
             background: linear-gradient(110deg, #ffffff 25%, #a1a1aa 45%, #ffffff 55%, #ffffff 100%);
             background-size: 220% auto;
@@ -368,49 +346,39 @@
             filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.28));
         }
 
-        @keyframes textShine {
-            to { background-position: 220% center; }
-        }
+        @keyframes textShine { to { background-position: 220% center; } }
 
-        /* Tab Panel Animation */
-        .tab-panel {
-            display: none;
-            animation: fadeSlide 0.3s ease;
-        }
-
-        .tab-panel.active {
-            display: block;
-        }
+        .tab-panel { display: none; animation: fadeSlide 0.3s ease; }
+        .tab-panel.active { display: block; }
 
         @keyframes fadeSlide {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Custom scrollbar */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #050507; }
         ::-webkit-scrollbar-thumb { background: #32323a; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #52525b; }
 
-        /* Metallic Silver Logo Styling */
+        /* Portal Logo Styling */
         .mrue-logo-img {
-            max-height: 112px;
+            max-height: 120px;
+            max-width: 260px;
             width: auto;
             object-fit: contain;
             mix-blend-mode: lighten;
-            filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.35));
+            filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.42));
             transition: transform 0.3s ease, filter 0.3s ease;
         }
         .mrue-logo-img:hover {
             transform: scale(1.04);
-            filter: drop-shadow(0 0 32px rgba(255, 255, 255, 0.6));
+            filter: drop-shadow(0 0 34px rgba(255, 255, 255, 0.68));
         }
     </style>
 </head>
 <body class="antialiased">
 
-    <!-- Glowing Starfield & Ambient Light -->
     <div class="stars-layer" id="starfield"></div>
     <div class="ambient-glow top-left"></div>
     <div class="ambient-glow bottom-right"></div>
@@ -420,8 +388,9 @@
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col items-center justify-center gap-3">
             <div class="flex flex-col items-center text-center">
                 <img
+                    id="headerPortalLogo"
                     src="67b3ba5c.jpeg"
-                    alt="MRUE Silver Logo"
+                    alt="MRUE Portal Logo"
                     class="mrue-logo-img mb-1"
                     onerror="this.style.display='none'; document.getElementById('logoFallbackBadge').classList.remove('hidden');"
                 >
@@ -443,7 +412,7 @@
         </div>
     </header>
 
-    <!-- Main Notification Toast / Banner -->
+    <!-- Toast -->
     <div id="toastBanner" class="fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100%-2.5rem)] hidden">
         <div class="glossy-card p-4 border-white/30 flex items-start gap-3 shadow-2xl">
             <div id="toastDot" class="w-2.5 h-2.5 rounded-full bg-white mt-1.5 shrink-0 shadow-[0_0_10px_#ffffff]"></div>
@@ -455,7 +424,6 @@
         </div>
     </div>
 
-    <!-- Main Container -->
     <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
 
         <!-- 1. APPLICATION TAB -->
@@ -463,12 +431,11 @@
             <div class="max-w-3xl mx-auto glossy-card p-6 sm:p-10">
                 <div class="border-b border-white/10 pb-6 mb-8">
                     <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-300 mb-2">✦ Step 01 • Official Entry</span>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight drop-shadow-[0_0_10px_rgba(255,255,255,0.18)]">Candidate Application Form</h2>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Candidate Application Form</h2>
                     <p class="text-sm text-zinc-400 mt-2">Complete all required fields accurately. Each country can only be claimed once.</p>
                 </div>
 
-                <!-- Inline Confirmation Banner -->
-                <div id="appSuccessBanner" class="hidden mb-6 p-4 rounded-xl bg-white/10 border border-white/30 text-sm text-white flex items-center justify-between gap-4 shadow-[0_0_20px_rgba(255,255,255,0.12)]">
+                <div id="appSuccessBanner" class="hidden mb-6 p-4 rounded-xl bg-white/10 border border-white/30 text-sm text-white flex items-center justify-between gap-4">
                     <div>
                         <p class="font-semibold tracking-wide">Application Submitted Successfully</p>
                         <p id="appSuccessDetail" class="text-xs text-zinc-300 mt-0.5"></p>
@@ -518,7 +485,7 @@
                         </div>
 
                         <div id="appImagePreviewWrap" class="hidden mt-4 p-3 rounded-xl border border-white/15 bg-black/55 flex items-center gap-4">
-                            <img id="appImagePreview" src="" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-white/25 shadow-[0_0_12px_rgba(255,255,255,0.2)]">
+                            <img id="appImagePreview" src="" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-white/25">
                             <div>
                                 <p class="text-xs font-semibold text-white">Picture Ready</p>
                                 <p id="appImageFileName" class="text-[11px] text-zinc-400 truncate max-w-[220px]"></p>
@@ -558,7 +525,7 @@
                 <div id="votingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
                 <div id="votingEmptyState" class="hidden text-center py-16">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-white text-xl mb-4 shadow-[0_0_18px_rgba(255,255,255,0.18)]">✦</div>
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-white text-xl mb-4">✦</div>
                     <p class="text-zinc-300 font-medium">No candidates published for voting yet.</p>
                     <p class="text-xs text-zinc-500 mt-1">Candidates appear here automatically once their headshot is uploaded by the admin.</p>
                 </div>
@@ -577,7 +544,7 @@
                 <div id="headshotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
                 <div id="headshotsEmptyState" class="hidden text-center py-16">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-white text-xl mb-4 shadow-[0_0_18px_rgba(255,255,255,0.18)]">◈</div>
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-white text-xl mb-4">◈</div>
                     <p class="text-zinc-300 font-medium">No headshots uploaded yet.</p>
                     <p class="text-xs text-zinc-500 mt-1">Only the admin can upload official headshots.</p>
                 </div>
@@ -588,7 +555,7 @@
         <section id="tab-admin" class="tab-panel">
             <div id="adminLoginView" class="max-w-md mx-auto glossy-card p-8 sm:p-10 mt-6">
                 <div class="text-center mb-8">
-                    <div class="w-12 h-12 mx-auto rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(255,255,255,0.2)]">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center mb-4">
                         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                         </svg>
@@ -623,11 +590,33 @@
                     <div>
                         <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-400 mb-1">● Live Cloud Sync</span>
                         <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Admin Control Panel</h2>
-                        <p class="text-xs text-zinc-400 mt-1">Manage countries, voting schedule, applications, and official headshots.</p>
+                        <p class="text-xs text-zinc-400 mt-1">Manage portal logo, countries, voting schedule, applications, and official headshots.</p>
                     </div>
                     <div class="flex flex-wrap gap-2 self-start sm:self-center">
                         <button type="button" onclick="syncAllFromSupabase(true)" class="btn-glossy text-xs px-4 py-2.5">Refresh</button>
                         <button type="button" onclick="adminLogout()" class="btn-glossy text-xs px-5 py-2.5">Logout</button>
+                    </div>
+                </div>
+
+                <!-- SET LOGO CARD -->
+                <div class="glossy-card p-6 sm:p-8">
+                    <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-2">Portal Logo Settings</h3>
+                    <p class="text-xs text-zinc-400 mb-5">Insert a PNG, JPG, JPEG, or WEBP image, then click <strong>SET LOGO</strong> to replace the top header logo globally.</p>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+                        <div class="w-28 h-24 rounded-2xl bg-black/75 border border-white/15 flex items-center justify-center p-2 shrink-0 overflow-hidden">
+                            <img id="adminLogoPreview" src="67b3ba5c.jpeg" alt="Logo Preview" class="max-h-full max-w-full object-contain mix-blend-lighten">
+                        </div>
+                        <div class="flex-1 space-y-3">
+                            <input type="file" id="portalLogoInput" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" class="glossy-input text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white file:text-black hover:file:bg-zinc-200 cursor-pointer">
+                            <div class="flex flex-wrap gap-2">
+                                <button type="button" id="setLogoBtn" onclick="savePortalLogo()" class="btn-glossy btn-primary-white text-xs px-5 py-2.5">
+                                    SET LOGO
+                                </button>
+                                <button type="button" onclick="resetPortalLogo()" class="btn-glossy text-xs px-4 py-2.5">
+                                    Reset Default
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -687,9 +676,6 @@
     </footer>
 
     <script>
-        /* =========================================================
-           SUPABASE CONFIG & CLIENT
-        ========================================================= */
         const SUPABASE_URL = 'https://zyhgfbtxxivhasguixpy.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_52s2qAhTmWoXHZBpW5mQPw_EplTWNgi';
         const HEADSHOTS_BUCKET = 'mrue-headshots';
@@ -701,7 +687,8 @@
         const STORAGE_KEYS = {
             LAST_VOTE_TS: 'mrue_last_vote_ts_v1',
             ADMIN_SESSION: 'mrue_admin_session_v1',
-            ADMIN_PASS: 'mrue_admin_pass_v1'
+            ADMIN_PASS: 'mrue_admin_pass_v1',
+            PORTAL_LOGO: 'mrue_portal_logo_url_v1'
         };
 
         const AUTHORIZED_ADMIN_EMAIL = 'g47608079@gmail.com';
@@ -710,21 +697,19 @@
         let countries = [];
         let applications = [];
         let votingCloseTime = '';
+        let portalLogoUrl = localStorage.getItem(STORAGE_KEYS.PORTAL_LOGO) || '67b3ba5c.jpeg';
         let selectedCountry = '';
         let currentAppImageFile = null;
-        let currentAppImageDataUrl = '';
-        let currentAppImageFileName = '';
+        let currentLogoFile = null;
         let adminAuthMode = 'login';
         let toastTimer = null;
         let realtimeChannel = null;
 
-        /* =========================================================
-           INITIALIZATION & SHINY CLICK EFFECT
-        ========================================================= */
         async function initApp() {
             generateStarfield();
             bindShinyClickEffects();
-            bindFilePreview();
+            bindFileInputs();
+            applyPortalLogo(portalLogoUrl);
             startTimers();
 
             if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') {
@@ -738,8 +723,7 @@
 
         function generateStarfield() {
             const container = document.getElementById('starfield');
-            const starCount = 85;
-            for (let i = 0; i < starCount; i++) {
+            for (let i = 0; i < 85; i++) {
                 const star = document.createElement('div');
                 const isBright = Math.random() > 0.72;
                 star.className = 'star' + (isBright ? ' bright' : '');
@@ -785,14 +769,106 @@
             });
         }
 
-        /* =========================================================
-           SUPABASE SYNC & REALTIME
-        ========================================================= */
-        async function syncAllFromSupabase(notify = false) {
-            if (!sb) {
-                showToast('Supabase Missing', 'Supabase JS client failed to load.', 'error');
+        function bindFileInputs() {
+            document.getElementById('profilePicture').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) {
+                    currentAppImageFile = null;
+                    document.getElementById('appImagePreviewWrap').classList.add('hidden');
+                    return;
+                }
+                currentAppImageFile = file;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    document.getElementById('appImagePreview').src = ev.target.result;
+                    document.getElementById('appImageFileName').textContent = file.name;
+                    document.getElementById('appImagePreviewWrap').classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            document.getElementById('portalLogoInput').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) {
+                    currentLogoFile = null;
+                    return;
+                }
+                currentLogoFile = file;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    document.getElementById('adminLogoPreview').src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function applyPortalLogo(url) {
+            const finalUrl = url || '67b3ba5c.jpeg';
+            portalLogoUrl = finalUrl;
+            localStorage.setItem(STORAGE_KEYS.PORTAL_LOGO, finalUrl);
+
+            const headerImg = document.getElementById('headerPortalLogo');
+            const fallback = document.getElementById('logoFallbackBadge');
+            const previewImg = document.getElementById('adminLogoPreview');
+            const favicon = document.getElementById('dynamicFavicon');
+
+            if (headerImg) {
+                headerImg.style.display = '';
+                headerImg.src = finalUrl;
+            }
+            if (fallback) fallback.classList.add('hidden');
+            if (previewImg) previewImg.src = finalUrl;
+            if (favicon) favicon.href = finalUrl;
+        }
+
+        async function savePortalLogo() {
+            if (!sb) return;
+            if (!currentLogoFile) {
+                showToast('No File Selected', 'Choose a PNG, JPG, JPEG, or WEBP image first.', 'error');
                 return;
             }
+
+            const btn = document.getElementById('setLogoBtn');
+            btn.disabled = true;
+            btn.textContent = 'UPLOADING...';
+
+            try {
+                const publicUrl = await uploadImageToBucket(currentLogoFile, 'branding');
+                const { error } = await sb
+                    .from('portal_settings')
+                    .upsert({ id: 1, logo_url: publicUrl }, { onConflict: 'id' });
+                if (error) throw error;
+
+                applyPortalLogo(publicUrl);
+                currentLogoFile = null;
+                document.getElementById('portalLogoInput').value = '';
+                showToast('Logo Updated', 'Portal logo saved and synced to all users.', 'success');
+            } catch (err) {
+                console.error('Logo upload error:', err);
+                showToast('Logo Failed', err.message || 'Could not update portal logo.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'SET LOGO';
+            }
+        }
+
+        async function resetPortalLogo() {
+            if (!sb) return;
+            try {
+                const { error } = await sb
+                    .from('portal_settings')
+                    .upsert({ id: 1, logo_url: null }, { onConflict: 'id' });
+                if (error) throw error;
+                localStorage.removeItem(STORAGE_KEYS.PORTAL_LOGO);
+                applyPortalLogo('67b3ba5c.jpeg');
+                showToast('Logo Reset', 'Reverted to default logo.', 'info');
+            } catch (err) {
+                showToast('Error', err.message || 'Could not reset logo.', 'error');
+            }
+        }
+
+        async function syncAllFromSupabase(notify = false) {
+            if (!sb) return;
 
             try {
                 const [cRes, aRes, sRes] = await Promise.all([
@@ -811,25 +887,6 @@
                     takenBy: row.taken_by ?? null
                 }));
 
-                if (countries.length === 0) {
-                    const defaults = [
-                        { name: 'PHILIPPINES', taken_by: null },
-                        { name: 'USA', taken_by: null },
-                        { name: 'THAILAND', taken_by: null }
-                    ];
-                    const { data: seeded, error: seedErr } = await sb
-                        .from('countries')
-                        .upsert(defaults, { onConflict: 'name' })
-                        .select();
-                    if (!seedErr && Array.isArray(seeded)) {
-                        countries = seeded.map(row => ({
-                            id: row.id,
-                            name: String(row.name || '').toUpperCase(),
-                            takenBy: row.taken_by ?? null
-                        }));
-                    }
-                }
-
                 applications = (aRes.data || []).map((row, idx) => ({
                     id: row.id,
                     number: row.applicant_number ?? (idx + 1),
@@ -842,9 +899,12 @@
                     pictureFileName: row.picture_file_name || 'uploaded-image',
                     headshotPublished: Boolean(row.headshot_published),
                     headshotUrl: row.headshot_url || row.picture_url || '',
-                    votes: Number(row.votes || 0),
-                    submittedAt: row.created_at || ''
+                    votes: Number(row.votes || 0)
                 }));
+
+                if (sRes.data?.logo_url) {
+                    applyPortalLogo(sRes.data.logo_url);
+                }
 
                 const closeIso = sRes.data?.voting_close_at || '';
                 votingCloseTime = closeIso ? toLocalDatetimeInputValue(closeIso) : '';
@@ -867,7 +927,6 @@
 
         function setupRealtimeSubscriptions() {
             if (!sb || realtimeChannel) return;
-
             realtimeChannel = sb
                 .channel('mrue-portal-live')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'countries' }, () => syncAllFromSupabase(false))
@@ -884,18 +943,11 @@
             return local.toISOString().slice(0, 16);
         }
 
-        /* =========================================================
-           NAVIGATION & TOAST
-        ========================================================= */
         function switchTab(tabName) {
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-
-            const targetPanel = document.getElementById(`tab-${tabName}`);
-            const targetBtn = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
-            if (targetPanel) targetPanel.classList.add('active');
-            if (targetBtn) targetBtn.classList.add('active');
-
+            document.getElementById(`tab-${tabName}`)?.classList.add('active');
+            document.querySelector(`.nav-tab[data-tab="${tabName}"]`)?.classList.add('active');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -904,13 +956,11 @@
             const dot = document.getElementById('toastDot');
             document.getElementById('toastTitle').textContent = title;
             document.getElementById('toastMessage').textContent = message;
-
             dot.className = 'w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ' + (
                 type === 'success' ? 'bg-emerald-400 shadow-[0_0_10px_#34d399]' :
                 type === 'error' ? 'bg-red-400 shadow-[0_0_10px_#f87171]' :
                 'bg-white shadow-[0_0_10px_#ffffff]'
             );
-
             banner.classList.remove('hidden');
             clearTimeout(toastTimer);
             toastTimer = setTimeout(hideToast, 4500);
@@ -920,63 +970,28 @@
             document.getElementById('toastBanner').classList.add('hidden');
         }
 
-        /* =========================================================
-           STORAGE UPLOAD HELPER
-        ========================================================= */
         async function uploadImageToBucket(file, prefix = 'candidate') {
             const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
             const filePath = `${prefix}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
-
-            const { error: uploadErr } = await sb.storage
+            const { error } = await sb.storage
                 .from(HEADSHOTS_BUCKET)
                 .upload(filePath, file, {
                     cacheControl: '3600',
                     upsert: false,
                     contentType: file.type || 'image/jpeg'
                 });
-
-            if (uploadErr) throw uploadErr;
-
+            if (error) throw error;
             const { data } = sb.storage.from(HEADSHOTS_BUCKET).getPublicUrl(filePath);
             return data.publicUrl;
-        }
-
-        /* =========================================================
-           APPLICATION FORM
-        ========================================================= */
-        function bindFilePreview() {
-            const input = document.getElementById('profilePicture');
-            input.addEventListener('change', (e) => {
-                const file = e.target.files[0];
-                if (!file) {
-                    currentAppImageFile = null;
-                    currentAppImageDataUrl = '';
-                    currentAppImageFileName = '';
-                    document.getElementById('appImagePreviewWrap').classList.add('hidden');
-                    return;
-                }
-                currentAppImageFile = file;
-                currentAppImageFileName = file.name;
-                const reader = new FileReader();
-                reader.onload = (ev) => {
-                    currentAppImageDataUrl = ev.target.result;
-                    document.getElementById('appImagePreview').src = currentAppImageDataUrl;
-                    document.getElementById('appImageFileName').textContent = file.name;
-                    document.getElementById('appImagePreviewWrap').classList.remove('hidden');
-                };
-                reader.readAsDataURL(file);
-            });
         }
 
         function renderCountryButtons() {
             const container = document.getElementById('countryButtonsContainer');
             container.innerHTML = '';
-
             if (countries.length === 0) {
                 container.innerHTML = '<p class="text-xs text-zinc-500">No countries available yet.</p>';
                 return;
             }
-
             countries.forEach(c => {
                 const isTaken = Boolean(c.takenBy);
                 const isSelected = selectedCountry === c.name && !isTaken;
@@ -987,24 +1002,19 @@
                 btn.innerHTML = isTaken
                     ? `<span>${escapeHtml(c.name)}</span><span class="text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-zinc-400">TAKEN</span>`
                     : `<span>${escapeHtml(c.name)}</span>`;
-                btn.onclick = () => selectCountry(c.name);
+                btn.onclick = () => {
+                    selectedCountry = c.name;
+                    document.getElementById('countryErrorText').classList.add('hidden');
+                    renderCountryButtons();
+                };
                 container.appendChild(btn);
             });
-
-            const badge = document.getElementById('selectedCountryBadge');
-            badge.innerHTML = `Selected: <strong class="text-white">${selectedCountry ? escapeHtml(selectedCountry) : '—'}</strong>`;
-        }
-
-        function selectCountry(name) {
-            selectedCountry = name;
-            document.getElementById('countryErrorText').classList.add('hidden');
-            renderCountryButtons();
+            document.getElementById('selectedCountryBadge').innerHTML = `Selected: <strong class="text-white">${selectedCountry ? escapeHtml(selectedCountry) : '—'}</strong>`;
         }
 
         async function handleApplicationSubmit(e) {
             e.preventDefault();
             if (!sb) return;
-
             const submitBtn = document.getElementById('submitAppBtn');
             const discord = document.getElementById('discordUser').value.trim();
             const roblox = document.getElementById('robloxUser').value.trim();
@@ -1016,15 +1026,6 @@
                 showToast('Country Required', 'Please choose an available country button.', 'error');
                 return;
             }
-
-            const countryObj = countries.find(c => c.name === selectedCountry);
-            if (!countryObj || countryObj.takenBy) {
-                showToast('Country Unavailable', 'That country has already been claimed.', 'error');
-                selectedCountry = '';
-                renderCountryButtons();
-                return;
-            }
-
             if (!currentAppImageFile) {
                 showToast('Picture Required', 'Please upload a profile picture file.', 'error');
                 return;
@@ -1040,18 +1041,14 @@
                     .eq('name', selectedCountry)
                     .single();
                 if (checkErr) throw checkErr;
-                if (latestCountry.taken_by) {
-                    throw new Error('That country was just claimed by another applicant.');
-                }
+                if (latestCountry.taken_by) throw new Error('That country was just claimed by another applicant.');
 
                 const publicUrl = await uploadImageToBucket(currentAppImageFile, 'applications');
-
                 const { data: maxRows } = await sb
                     .from('applications')
                     .select('applicant_number')
                     .order('applicant_number', { ascending: false })
                     .limit(1);
-
                 const nextNumber = (maxRows && maxRows[0]?.applicant_number ? Number(maxRows[0].applicant_number) : 0) + 1;
 
                 const { error: insertErr } = await sb.from('applications').insert({
@@ -1062,7 +1059,7 @@
                     country: selectedCountry,
                     rp_name: rpName,
                     picture_url: publicUrl,
-                    picture_file_name: currentAppImageFileName,
+                    picture_file_name: currentAppImageFile.name,
                     headshot_published: false,
                     headshot_url: publicUrl,
                     votes: 0
@@ -1075,21 +1072,17 @@
                     .eq('name', selectedCountry);
                 if (claimErr) throw claimErr;
 
+                const claimedCountry = selectedCountry;
                 document.getElementById('applicationForm').reset();
                 document.getElementById('appImagePreviewWrap').classList.add('hidden');
-                const claimedCountry = selectedCountry;
                 selectedCountry = '';
                 currentAppImageFile = null;
-                currentAppImageDataUrl = '';
-                currentAppImageFileName = '';
 
                 document.getElementById('appSuccessDetail').textContent = `Registered as Applicant #${nextNumber} representing ${claimedCountry} (${rpName}).`;
                 document.getElementById('appSuccessBanner').classList.remove('hidden');
                 showToast('Submitted!', `Applicant #${nextNumber} saved to Supabase.`, 'success');
-
                 await syncAllFromSupabase(false);
             } catch (err) {
-                console.error('Submit error:', err);
                 showToast('Upload Failed', err.message || 'Could not submit application.', 'error');
             } finally {
                 submitBtn.disabled = false;
@@ -1097,20 +1090,12 @@
             }
         }
 
-        /* =========================================================
-           HEADSHOTS & VOTINGS RENDER
-        ========================================================= */
         function renderHeadshots() {
             const grid = document.getElementById('headshotsGrid');
             const empty = document.getElementById('headshotsEmptyState');
             const published = applications.filter(a => a.headshotPublished);
-
             grid.innerHTML = '';
-            if (published.length === 0) {
-                empty.classList.remove('hidden');
-                return;
-            }
-            empty.classList.add('hidden');
+            empty.classList.toggle('hidden', published.length > 0);
 
             published.forEach(app => {
                 const card = document.createElement('div');
@@ -1118,10 +1103,7 @@
                 card.innerHTML = `
                     <div class="relative aspect-[4/5] bg-black overflow-hidden">
                         <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
-                        <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/95 via-black/40 to-transparent"></div>
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/75 border border-white/25 text-white backdrop-blur-md">
-                            ${escapeHtml(app.country)}
-                        </span>
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/75 border border-white/25 text-white">${escapeHtml(app.country)}</span>
                     </div>
                     <div class="p-4 text-center">
                         <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">Official Headshot</p>
@@ -1133,8 +1115,7 @@
         }
 
         function isVotingClosed() {
-            if (!votingCloseTime) return false;
-            return Date.now() >= new Date(votingCloseTime).getTime();
+            return votingCloseTime ? Date.now() >= new Date(votingCloseTime).getTime() : false;
         }
 
         function getRemainingCooldownMs() {
@@ -1151,36 +1132,25 @@
             const closed = isVotingClosed();
             const cooldownRemaining = getRemainingCooldownMs();
             const disableVotes = closed || cooldownRemaining > 0;
-
             grid.innerHTML = '';
-            if (published.length === 0) {
-                empty.classList.remove('hidden');
-                return;
-            }
-            empty.classList.add('hidden');
+            empty.classList.toggle('hidden', published.length > 0);
 
             published.forEach(app => {
+                const btnLabel = closed ? 'VOTING CLOSED' : (cooldownRemaining > 0 ? 'COOLDOWN ACTIVE' : 'VOTE NOW');
                 const card = document.createElement('div');
                 card.className = 'glossy-subcard overflow-hidden flex flex-col';
-                const btnLabel = closed ? 'VOTING CLOSED' : (cooldownRemaining > 0 ? 'COOLDOWN ACTIVE' : 'VOTE NOW');
                 card.innerHTML = `
                     <div class="relative aspect-[4/5] bg-black overflow-hidden">
                         <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/75 border border-white/25 text-white backdrop-blur-md">
-                            ${escapeHtml(app.country)}
-                        </span>
-                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-black shadow-[0_0_12px_rgba(255,255,255,0.45)]">
-                            ${app.votes} ${app.votes === 1 ? 'VOTE' : 'VOTES'}
-                        </span>
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/75 border border-white/25 text-white">${escapeHtml(app.country)}</span>
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-black">${app.votes} ${app.votes === 1 ? 'VOTE' : 'VOTES'}</span>
                     </div>
                     <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
                         <div class="text-center">
                             <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">${escapeHtml(app.country)}</p>
                             <h3 class="text-base font-bold text-white mt-0.5">${escapeHtml(app.rpName)}</h3>
                         </div>
-                        <button type="button" onclick="castVote('${escapeJs(app.id)}')" class="btn-glossy btn-primary-white w-full text-xs py-3" ${disableVotes ? 'disabled' : ''}>
-                            ${btnLabel}
-                        </button>
+                        <button type="button" onclick="castVote('${escapeJs(app.id)}')" class="btn-glossy btn-primary-white w-full text-xs py-3" ${disableVotes ? 'disabled' : ''}>${btnLabel}</button>
                     </div>
                 `;
                 grid.appendChild(card);
@@ -1188,42 +1158,29 @@
         }
 
         async function castVote(appId) {
-            if (!sb) return;
-            if (isVotingClosed()) {
-                showToast('Voting Closed', 'The voting period has ended.', 'error');
-                return;
-            }
+            if (!sb || isVotingClosed()) return;
             const remaining = getRemainingCooldownMs();
             if (remaining > 0) {
                 showToast('Cooldown Active', `Please wait ${formatMinutesSeconds(remaining)} before voting again.`, 'error');
                 return;
             }
-
             const app = applications.find(a => String(a.id) === String(appId));
             if (!app) return;
 
             try {
                 const { error: rpcErr } = await sb.rpc('increment_vote', { app_id: app.id });
                 if (rpcErr) {
-                    const { error: updErr } = await sb
-                        .from('applications')
-                        .update({ votes: Number(app.votes || 0) + 1 })
-                        .eq('id', app.id);
+                    const { error: updErr } = await sb.from('applications').update({ votes: Number(app.votes || 0) + 1 }).eq('id', app.id);
                     if (updErr) throw updErr;
                 }
-
                 localStorage.setItem(STORAGE_KEYS.LAST_VOTE_TS, String(Date.now()));
-                showToast('Vote Recorded', `You voted for ${app.rpName} (${app.country}). Next vote available in 1 hour.`, 'success');
+                showToast('Vote Recorded', `You voted for ${app.rpName} (${app.country}).`, 'success');
                 await syncAllFromSupabase(false);
             } catch (err) {
-                console.error('Vote error:', err);
                 showToast('Vote Failed', err.message || 'Could not record vote.', 'error');
             }
         }
 
-        /* =========================================================
-           LIVE TIMERS
-        ========================================================= */
         function startTimers() {
             updateTimers();
             setInterval(updateTimers, 1000);
@@ -1250,11 +1207,10 @@
             }
 
             const cooldownBox = document.getElementById('cooldownBox');
-            const cooldownText = document.getElementById('voteCooldownTimer');
             const rem = getRemainingCooldownMs();
             if (rem > 0) {
                 cooldownBox.classList.remove('hidden');
-                cooldownText.textContent = `Next vote available in ${formatMinutesSeconds(rem)}`;
+                document.getElementById('voteCooldownTimer').textContent = `Next vote available in ${formatMinutesSeconds(rem)}`;
             } else {
                 cooldownBox.classList.add('hidden');
             }
@@ -1262,25 +1218,17 @@
 
         function formatMinutesSeconds(ms) {
             const totalSec = Math.ceil(ms / 1000);
-            const mins = Math.floor(totalSec / 60);
-            const secs = totalSec % 60;
-            return `${pad(mins)}:${pad(secs)}`;
+            return `${pad(Math.floor(totalSec / 60))}:${pad(totalSec % 60)}`;
         }
 
-        function pad(n) {
-            return String(n).padStart(2, '0');
-        }
+        function pad(n) { return String(n).padStart(2, '0'); }
 
-        /* =========================================================
-           ADMIN AUTH & PANEL
-        ========================================================= */
         function setAdminAuthMode(mode) {
             adminAuthMode = mode;
             const loginBtn = document.getElementById('authModeLogin');
             const signupBtn = document.getElementById('authModeSignup');
             const submitBtn = document.getElementById('adminAuthSubmitBtn');
             document.getElementById('adminAuthError').classList.add('hidden');
-
             if (mode === 'login') {
                 loginBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider bg-white text-black transition';
                 signupBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-white transition';
@@ -1304,7 +1252,6 @@
                 errEl.classList.remove('hidden');
                 return;
             }
-
             if (adminAuthMode === 'signup') {
                 if (pass.length < 4) {
                     errEl.textContent = 'Passcode must be at least 4 characters.';
@@ -1312,9 +1259,6 @@
                     return;
                 }
                 localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, pass);
-                localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
-                showAdminDashboard(true);
-                showToast('Admin Verified', 'Your admin passcode has been saved.', 'success');
             } else {
                 const storedPass = localStorage.getItem(STORAGE_KEYS.ADMIN_PASS);
                 if (storedPass && pass !== storedPass) {
@@ -1322,17 +1266,11 @@
                     errEl.classList.remove('hidden');
                     return;
                 }
-                if (!storedPass && pass.length < 1) {
-                    errEl.textContent = 'Please enter a passcode.';
-                    errEl.classList.remove('hidden');
-                    return;
-                }
-                localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
-                showAdminDashboard(true);
-                showToast('Welcome Back', 'Admin panel unlocked.', 'success');
             }
-
+            localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
+            showAdminDashboard(true);
             document.getElementById('adminAuthForm').reset();
+            showToast('Welcome', 'Admin panel unlocked.', 'success');
         }
 
         function showAdminDashboard(show) {
@@ -1344,101 +1282,63 @@
         function adminLogout() {
             localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
             showAdminDashboard(false);
-            showToast('Logged Out', 'Admin session ended.', 'info');
         }
 
         async function addCountries() {
             if (!sb) return;
             const input = document.getElementById('newCountryInput');
-            const raw = input.value.trim();
-            if (!raw) return;
-
-            const parts = raw.split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
-            const rows = parts
-                .filter(name => !countries.some(c => c.name === name))
-                .map(name => ({ name, taken_by: null }));
-
-            if (rows.length === 0) {
-                showToast('Already Exists', 'Those countries are already in the list.', 'info');
-                return;
-            }
-
+            const parts = input.value.trim().split(',').map(s => s.trim().toUpperCase()).filter(Boolean);
+            const rows = parts.filter(name => !countries.some(c => c.name === name)).map(name => ({ name, taken_by: null }));
+            if (!rows.length) return;
             try {
                 const { error } = await sb.from('countries').insert(rows);
                 if (error) throw error;
                 input.value = '';
-                showToast('Countries Updated', `Added ${rows.length} new country option(s).`, 'success');
+                showToast('Countries Updated', `Added ${rows.length} country option(s).`, 'success');
                 await syncAllFromSupabase(false);
             } catch (err) {
-                showToast('Error', err.message || 'Could not add country.', 'error');
+                showToast('Error', err.message, 'error');
             }
         }
 
         async function releaseCountry(name) {
             if (!sb) return;
-            try {
-                const { error } = await sb.from('countries').update({ taken_by: null }).eq('name', name);
-                if (error) throw error;
-                showToast('Country Released', `${name} is now available again.`, 'info');
-                await syncAllFromSupabase(false);
-            } catch (err) {
-                showToast('Error', err.message || 'Could not release country.', 'error');
-            }
+            const { error } = await sb.from('countries').update({ taken_by: null }).eq('name', name);
+            if (error) return showToast('Error', error.message, 'error');
+            await syncAllFromSupabase(false);
         }
 
         async function removeCountry(name) {
             if (!sb) return;
-            try {
-                const { error } = await sb.from('countries').delete().eq('name', name);
-                if (error) throw error;
-                if (selectedCountry === name) selectedCountry = '';
-                showToast('Country Removed', `${name} removed from list.`, 'info');
-                await syncAllFromSupabase(false);
-            } catch (err) {
-                showToast('Error', err.message || 'Could not remove country.', 'error');
-            }
+            const { error } = await sb.from('countries').delete().eq('name', name);
+            if (error) return showToast('Error', error.message, 'error');
+            if (selectedCountry === name) selectedCountry = '';
+            await syncAllFromSupabase(false);
         }
 
         async function saveVotingCloseTime() {
             if (!sb) return;
             const val = document.getElementById('votingCloseTimeInput').value;
-            if (!val) {
-                showToast('Select Date & Time', 'Please choose a valid closing date and time.', 'error');
-                return;
-            }
-
-            try {
-                const isoVal = new Date(val).toISOString();
-                const { error } = await sb
-                    .from('portal_settings')
-                    .upsert({ id: 1, voting_close_at: isoVal }, { onConflict: 'id' });
-                if (error) throw error;
-
-                votingCloseTime = val;
-                renderAdminVotingTime();
-                updateTimers();
-                renderVotings();
-                showToast('Voting Time Saved', 'Live countdown updated in Supabase.', 'success');
-            } catch (err) {
-                showToast('Error', err.message || 'Could not save voting time.', 'error');
-            }
+            if (!val) return;
+            const { error } = await sb.from('portal_settings').upsert({ id: 1, voting_close_at: new Date(val).toISOString() }, { onConflict: 'id' });
+            if (error) return showToast('Error', error.message, 'error');
+            votingCloseTime = val;
+            renderAdminVotingTime();
+            updateTimers();
+            renderVotings();
+            showToast('Saved', 'Voting close time updated.', 'success');
         }
 
         function renderAdminVotingTime() {
             const el = document.getElementById('adminSavedVotingTime');
-            if (!votingCloseTime) {
-                el.textContent = 'Not set';
-                return;
-            }
+            if (!votingCloseTime) return (el.textContent = 'Not set');
             const d = new Date(votingCloseTime);
-            el.textContent = isNaN(d.getTime()) ? votingCloseTime : d.toLocaleString(undefined, {
-                dateStyle: 'medium',
-                timeStyle: 'short'
-            });
+            el.textContent = isNaN(d.getTime()) ? votingCloseTime : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
         }
 
         function renderAdminPanel() {
             renderAdminVotingTime();
+            document.getElementById('adminLogoPreview').src = portalLogoUrl;
 
             const cList = document.getElementById('adminCountriesList');
             cList.innerHTML = '';
@@ -1448,13 +1348,11 @@
                 row.innerHTML = `
                     <div class="flex items-center gap-2 min-w-0">
                         <span class="font-semibold text-white truncate">${escapeHtml(c.name)}</span>
-                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${c.takenBy ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'}">
-                            ${c.takenBy ? `Taken (#${c.takenBy})` : 'Available'}
-                        </span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${c.takenBy ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300'}">${c.takenBy ? `Taken (#${c.takenBy})` : 'Available'}</span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         ${c.takenBy ? `<button type="button" onclick="releaseCountry('${escapeJs(c.name)}')" class="btn-glossy px-2 py-1 text-[10px]">Release</button>` : ''}
-                        <button type="button" onclick="removeCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/30 text-[10px] text-red-300 transition">Remove</button>
+                        <button type="button" onclick="removeCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-red-500/15 text-[10px] text-red-300">Remove</button>
                     </div>
                 `;
                 cList.appendChild(row);
@@ -1463,13 +1361,8 @@
             const aList = document.getElementById('adminApplicantsList');
             const aEmpty = document.getElementById('adminApplicantsEmpty');
             document.getElementById('adminApplicantCountBadge').textContent = `${applications.length} ${applications.length === 1 ? 'Applicant' : 'Applicants'}`;
-
             aList.innerHTML = '';
-            if (applications.length === 0) {
-                aEmpty.classList.remove('hidden');
-                return;
-            }
-            aEmpty.classList.add('hidden');
+            aEmpty.classList.toggle('hidden', applications.length > 0);
 
             applications.forEach(app => {
                 const card = document.createElement('div');
@@ -1479,52 +1372,24 @@
                         <div class="aspect-[4/5] rounded-xl overflow-hidden bg-black border border-white/15">
                             <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
                         </div>
-                        <p class="text-[10px] text-zinc-500 truncate mt-2 text-center">${escapeHtml(app.pictureFileName || 'uploaded-image')}</p>
                     </div>
                     <div class="flex-1 flex flex-col justify-between gap-4">
                         <div>
                             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                                 <span class="text-base font-extrabold tracking-wider text-white">APPLICANT #${app.number}</span>
-                                ${app.headshotPublished
-                                    ? '<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Uploaded to Headshots & Votings</span>'
-                                    : '<span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-white/10 text-zinc-300 border border-white/15">Pending Headshot</span>'
-                                }
+                                <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${app.headshotPublished ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-zinc-300'}">${app.headshotPublished ? 'Published' : 'Pending Headshot'}</span>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                                <div class="p-3 rounded-lg bg-black/50 border border-white/5">
-                                    <span class="text-zinc-500 block text-[10px] uppercase tracking-wider">Discord User</span>
-                                    <span class="text-white font-medium mt-0.5 block">${escapeHtml(app.discord)}</span>
-                                </div>
-                                <div class="p-3 rounded-lg bg-black/50 border border-white/5">
-                                    <span class="text-zinc-500 block text-[10px] uppercase tracking-wider">Roblox User</span>
-                                    <span class="text-white font-medium mt-0.5 block">${escapeHtml(app.roblox)}</span>
-                                </div>
-                                <div class="p-3 rounded-lg bg-black/50 border border-white/5">
-                                    <span class="text-zinc-500 block text-[10px] uppercase tracking-wider">Email</span>
-                                    <span class="text-white font-medium mt-0.5 block break-all">${escapeHtml(app.email)}</span>
-                                </div>
-                                <div class="p-3 rounded-lg bg-black/50 border border-white/5">
-                                    <span class="text-zinc-500 block text-[10px] uppercase tracking-wider">Country</span>
-                                    <span class="text-white font-semibold mt-0.5 block">${escapeHtml(app.country)}</span>
-                                </div>
-                                <div class="p-3 rounded-lg bg-black/50 border border-white/5 sm:col-span-2">
-                                    <span class="text-zinc-500 block text-[10px] uppercase tracking-wider">RP Name</span>
-                                    <span class="text-white font-semibold mt-0.5 block">${escapeHtml(app.rpName)}</span>
-                                </div>
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">DISCORD</span><span class="text-white">${escapeHtml(app.discord)}</span></div>
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">ROBLOX</span><span class="text-white">${escapeHtml(app.roblox)}</span></div>
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">EMAIL</span><span class="text-white break-all">${escapeHtml(app.email)}</span></div>
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">COUNTRY</span><span class="text-white">${escapeHtml(app.country)}</span></div>
+                                <div class="p-3 rounded-lg bg-black/50 sm:col-span-2"><span class="text-zinc-500 block text-[10px]">RP NAME</span><span class="text-white">${escapeHtml(app.rpName)}</span></div>
                             </div>
                         </div>
-
-                        <div class="pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <label class="text-[11px] text-zinc-400 cursor-pointer hover:text-white transition">
-                                Replace Headshot File:
-                                <input type="file" accept=".png,.jpg,.jpeg,.webp" onchange="replaceApplicantHeadshot('${escapeJs(app.id)}', event)" class="block mt-1 text-[11px] text-zinc-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[10px] file:font-semibold file:bg-white/15 file:text-white hover:file:bg-white/25">
-                            </label>
-                            <div class="flex flex-wrap gap-2">
-                                <button type="button" onclick="togglePublishHeadshot('${escapeJs(app.id)}', true)" class="btn-glossy btn-primary-white text-xs px-4 py-2.5">
-                                    ${app.headshotPublished ? 'UPDATE HEADSHOT' : 'UPLOAD HEADSHOT'}
-                                </button>
-                                ${app.headshotPublished ? `<button type="button" onclick="togglePublishHeadshot('${escapeJs(app.id)}', false)" class="btn-glossy text-xs px-4 py-2.5">Unpublish</button>` : ''}
-                            </div>
+                        <div class="pt-3 border-t border-white/10 flex flex-wrap gap-2 justify-end">
+                            <button type="button" onclick="togglePublishHeadshot('${escapeJs(app.id)}', true)" class="btn-glossy btn-primary-white text-xs px-4 py-2.5">${app.headshotPublished ? 'UPDATE HEADSHOT' : 'UPLOAD HEADSHOT'}</button>
+                            ${app.headshotPublished ? `<button type="button" onclick="togglePublishHeadshot('${escapeJs(app.id)}', false)" class="btn-glossy text-xs px-4 py-2.5">Unpublish</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -1532,78 +1397,25 @@
             });
         }
 
-        async function replaceApplicantHeadshot(appId, event) {
-            if (!sb) return;
-            const file = event.target.files[0];
-            if (!file) return;
-            const app = applications.find(a => String(a.id) === String(appId));
-            if (!app) return;
-
-            try {
-                showToast('Uploading...', 'Replacing official headshot in Supabase Storage.', 'info');
-                const publicUrl = await uploadImageToBucket(file, 'headshots');
-
-                const { error } = await sb
-                    .from('applications')
-                    .update({
-                        headshot_url: publicUrl,
-                        picture_file_name: file.name
-                    })
-                    .eq('id', app.id);
-                if (error) throw error;
-
-                showToast('Headshot Replaced', `Updated image for Applicant #${app.number}.`, 'success');
-                await syncAllFromSupabase(false);
-            } catch (err) {
-                showToast('Upload Failed', err.message || 'Could not replace headshot.', 'error');
-            }
-        }
-
         async function togglePublishHeadshot(appId, publish) {
             if (!sb) return;
             const app = applications.find(a => String(a.id) === String(appId));
             if (!app) return;
-
-            try {
-                const { error } = await sb
-                    .from('applications')
-                    .update({
-                        headshot_published: publish,
-                        headshot_url: app.headshotUrl || app.pictureUrl
-                    })
-                    .eq('id', app.id);
-                if (error) throw error;
-
-                if (publish) {
-                    showToast('Published!', `${app.rpName} (${app.country}) is now live in HEADSHOTS & VOTINGS.`, 'success');
-                } else {
-                    showToast('Unpublished', `${app.rpName} removed from public gallery and voting.`, 'info');
-                }
-                await syncAllFromSupabase(false);
-            } catch (err) {
-                showToast('Error', err.message || 'Could not update publish status.', 'error');
-            }
+            const { error } = await sb.from('applications').update({ headshot_published: publish, headshot_url: app.headshotUrl || app.pictureUrl }).eq('id', app.id);
+            if (error) return showToast('Error', error.message, 'error');
+            showToast(publish ? 'Published' : 'Unpublished', `${app.rpName} updated.`, 'success');
+            await syncAllFromSupabase(false);
         }
 
-        /* =========================================================
-           HELPERS
-        ========================================================= */
         function renderAll() {
             renderCountryButtons();
             renderHeadshots();
             renderVotings();
-            if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') {
-                renderAdminPanel();
-            }
+            if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') renderAdminPanel();
         }
 
         function escapeHtml(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+            return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
 
         function escapeJs(str) {
