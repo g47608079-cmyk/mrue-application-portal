@@ -59,9 +59,7 @@
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 10px 26px rgba(0,0,0,0.78);
             transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
         }
-        .glossy-subcard:hover {
-            border-color: rgba(255,255,255,0.34); transform: translateY(-2px);
-        }
+        .glossy-subcard:hover { border-color: rgba(255,255,255,0.34); transform: translateY(-2px); }
         .glossy-input {
             width: 100%; padding: 13px 16px; background: rgba(6,6,8,0.92);
             border: 1px solid rgba(255,255,255,0.16); border-radius: 12px;
@@ -301,13 +299,11 @@
                     </div>
                 </div>
 
-                <!-- VOTING CATEGORIES BAR -->
                 <div class="space-y-2">
                     <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">Select Voting Category</p>
                     <div id="votingCategoryTabs" class="flex flex-wrap gap-2"></div>
                 </div>
 
-                <!-- CATEGORY LEADERBOARD (TOP 1 - TOP 2 - TOP 3) -->
                 <div class="glossy-subcard p-5 sm:p-6 border-white/25">
                     <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
                         <div>
@@ -320,7 +316,6 @@
                     <p id="leaderboardEmpty" class="hidden text-center text-xs text-zinc-500 py-6">No ranked candidates yet.</p>
                 </div>
 
-                <!-- CANDIDATES IN ACTIVE CATEGORY -->
                 <div>
                     <h3 id="votingSectionTitle" class="text-sm font-bold uppercase tracking-[0.18em] text-zinc-300 mb-4">OFFICIAL HEADSHOT VOTING — Candidates</h3>
                     <div id="votingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
@@ -410,7 +405,6 @@
                     </div>
                 </div>
 
-                <!-- VOTING SETTINGS: CLOSE TIME, VOTE COOLDOWN, RESET ALL VOTES -->
                 <div class="glossy-card p-6 sm:p-8 space-y-5">
                     <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Voting Time, Cooldown &amp; Reset</h3>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -435,7 +429,6 @@
                     </div>
                 </div>
 
-                <!-- CREATE CATEGORY VOTING -->
                 <div class="glossy-card p-6 sm:p-8 space-y-4">
                     <div>
                         <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Create Category Voting</h3>
@@ -448,7 +441,6 @@
                     <div id="adminCategoriesList" class="space-y-2"></div>
                 </div>
 
-                <!-- FLOATING ANNOUNCEMENT & REDEEM REVEAL -->
                 <div class="glossy-card p-6 sm:p-8 space-y-5">
                     <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Floating Announcement &amp; Code Reveal</h3>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -470,7 +462,6 @@
                     <button type="button" onclick="saveFloatingSettings()" class="btn-glossy btn-primary-white px-6 py-3">SAVE FLOATING SETTINGS</button>
                 </div>
 
-                <!-- ADMIN ACCESS REQUESTS -->
                 <div class="glossy-card p-6 sm:p-8 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -483,7 +474,6 @@
                     <p id="adminRequestsEmpty" class="hidden text-xs text-zinc-500">No pending admin requests.</p>
                 </div>
 
-                <!-- SET LOGO -->
                 <div class="glossy-card p-6 sm:p-8">
                     <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-2">Portal Logo Settings</h3>
                     <div class="flex flex-col sm:flex-row sm:items-center gap-5">
@@ -500,7 +490,6 @@
                     </div>
                 </div>
 
-                <!-- CREATE REDEEM CODE -->
                 <div class="glossy-card p-6 sm:p-8 space-y-5">
                     <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Create Redeem Code</h3>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -512,7 +501,6 @@
                     <div id="adminRedeemCodesList" class="space-y-2 pt-2"></div>
                 </div>
 
-                <!-- COUNTRIES -->
                 <div class="glossy-card p-6 sm:p-8">
                     <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-4">Add Country Option</h3>
                     <div class="flex flex-col sm:flex-row gap-3">
@@ -522,12 +510,11 @@
                     <div id="adminCountriesList" class="mt-5 space-y-2 max-h-60 overflow-y-auto pr-1"></div>
                 </div>
 
-                <!-- APPLICANTS -->
                 <div class="glossy-card p-6 sm:p-8">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-6">
                         <div>
                             <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">All Application Data — Organized by Number</h3>
-                            <p class="text-xs text-zinc-400 mt-1">Click <strong>UPLOAD HEADSHOT</strong> to publish an applicant to HEADSHOTS and VOTINGS.</p>
+                            <p class="text-xs text-zinc-400 mt-1">Displays Discord User, Roblox User, Email, Country, and RP Name. Click <strong>UPLOAD HEADSHOT</strong> to publish.</p>
                         </div>
                         <span id="adminApplicantCountBadge" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 border border-white/20 text-white">0 Applicants</span>
                     </div>
@@ -568,7 +555,7 @@
         let redeemCodes = [];
         let votingCategories = [...DEFAULT_CATEGORIES];
         let activeVotingCategory = DEFAULT_CATEGORIES[0];
-        let categoryVotesMap = {}; // { [category]: { [appId]: number } }
+        let categoryVotesMap = {};
         let votingCloseTime = '';
         let voteCooldownMinutes = 50;
         let announcementText = '';
@@ -596,9 +583,8 @@
                 if (!votingCategories.includes(activeVotingCategory)) activeVotingCategory = votingCategories[0];
             } catch { votingCategories = [...DEFAULT_CATEGORIES]; }
 
-            try {
-                categoryVotesMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORY_VOTES) || '{}') || {};
-            } catch { categoryVotesMap = {}; }
+            try { categoryVotesMap = JSON.parse(localStorage.getItem(STORAGE_KEYS.CATEGORY_VOTES) || '{}') || {}; }
+            catch { categoryVotesMap = {}; }
         }
 
         function saveLocalCategoryState() {
@@ -876,11 +862,17 @@
 
                 countries = (cRes.data || []).map(row => ({ id: row.id, name: String(row.name || '').toUpperCase(), takenBy: row.taken_by ?? null }));
                 applications = (aRes.data || []).map((row, idx) => ({
-                    id: row.id, number: row.applicant_number ?? (idx + 1),
-                    discord: row.discord_user || '', roblox: row.roblox_user || '', email: row.email || '',
-                    country: String(row.country || '').toUpperCase(), rpName: row.rp_name || '',
-                    pictureUrl: row.picture_url || '', headshotPublished: Boolean(row.headshot_published),
-                    headshotUrl: row.headshot_url || row.picture_url || '', votes: Number(row.votes || 0)
+                    id: row.id,
+                    number: row.applicant_number ?? (idx + 1),
+                    discord: row.discord_user || row.discord || row.discord_username || '',
+                    roblox: row.roblox_user || row.roblox || row.roblox_username || '',
+                    email: row.email || row.email_address || '',
+                    country: String(row.country || '').toUpperCase(),
+                    rpName: row.rp_name || row.rpName || '',
+                    pictureUrl: row.picture_url || '',
+                    headshotPublished: Boolean(row.headshot_published),
+                    headshotUrl: row.headshot_url || row.picture_url || '',
+                    votes: Number(row.votes || 0)
                 }));
                 redeemCodes = rRes.error ? [] : (rRes.data || []);
 
@@ -1337,7 +1329,7 @@
                     <span class="font-semibold text-white">${escapeHtml(c.name)} ${c.takenBy ? `<span class="text-amber-300">(#${c.takenBy})</span>` : '<span class="text-emerald-300">(Available)</span>'}</span>
                     <div class="flex gap-1.5">
                         ${c.takenBy ? `<button type="button" onclick="releaseCountry('${escapeJs(c.name)}')" class="btn-glossy px-2 py-1 text-[10px]">Release</button>` : ''}
-                        <button type="button" onclick="removeCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-red-500/15 text-[10px] text-red-300">Remove</button>
+                        <button type="button" onclick="removeCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-red-500/15 text-red-300 text-[10px]">Remove</button>
                     </div>
                 </div>
             `).join('');
@@ -1345,12 +1337,18 @@
             document.getElementById('adminApplicantCountBadge').textContent = `${applications.length} Applicants`;
             document.getElementById('adminApplicantsEmpty').classList.toggle('hidden', applications.length > 0);
             document.getElementById('adminApplicantsList').innerHTML = applications.map(app => `
-                <div class="glossy-subcard p-5 flex flex-col md:flex-row gap-6">
+                <div class="glossy-subcard p-5 sm:p-6 flex flex-col md:flex-row gap-6">
                     <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full md:w-36 aspect-[4/5] rounded-xl object-cover border border-white/15 shrink-0">
                     <div class="flex-1 flex flex-col justify-between gap-4">
                         <div>
                             <p class="text-sm font-extrabold text-white">APPLICANT #${app.number} • ${app.votes} VOTES</p>
-                            <p class="text-xs text-zinc-400 mt-1">${escapeHtml(app.rpName)} • ${escapeHtml(app.country)}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs mt-3">
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">DISCORD USER</span><span class="text-white">${escapeHtml(app.discord || '—')}</span></div>
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">ROBLOX USER</span><span class="text-white">${escapeHtml(app.roblox || '—')}</span></div>
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">EMAIL</span><span class="text-white break-all">${escapeHtml(app.email || '—')}</span></div>
+                                <div class="p-3 rounded-lg bg-black/50"><span class="text-zinc-500 block text-[10px]">COUNTRY</span><span class="text-white">${escapeHtml(app.country || '—')}</span></div>
+                                <div class="p-3 rounded-lg bg-black/50 sm:col-span-2"><span class="text-zinc-500 block text-[10px]">RP NAME</span><span class="text-white">${escapeHtml(app.rpName || '—')}</span></div>
+                            </div>
                         </div>
                         <div class="flex flex-wrap gap-2 justify-end">
                             <button type="button" onclick="togglePublishHeadshot('${escapeJs(app.id)}', true)" class="btn-glossy btn-primary-white text-xs px-4 py-2">${app.headshotPublished ? 'UPDATE HEADSHOT' : 'UPLOAD HEADSHOT'}</button>
