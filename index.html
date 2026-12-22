@@ -20,14 +20,16 @@
         }
 
         body {
-            background: #040404;
+            background: radial-gradient(ellipse at top, #0d0d12 0%, #030304 55%, #000000 100%);
             color: #f3f4f6;
             min-height: 100vh;
             overflow-x: hidden;
             position: relative;
         }
 
-        /* Subtle Starfield Background */
+        /* =========================================================
+           GLOWING STARFIELD & SHOOTING STARS
+        ========================================================= */
         .stars-layer {
             position: fixed;
             inset: 0;
@@ -40,59 +42,122 @@
             position: absolute;
             background: #ffffff;
             border-radius: 50%;
-            box-shadow: 0 0 8px rgba(255, 255, 255, 0.85);
+            box-shadow: 0 0 6px #ffffff, 0 0 14px rgba(255, 255, 255, 0.85), 0 0 22px rgba(210, 225, 255, 0.55);
             animation: twinkle 3.2s infinite ease-in-out;
         }
 
+        .star.bright {
+            box-shadow: 0 0 8px #ffffff, 0 0 18px rgba(255, 255, 255, 0.95), 0 0 30px rgba(255, 255, 255, 0.65);
+        }
+
         @keyframes twinkle {
-            0%, 100% { opacity: 0.15; transform: scale(0.9); }
-            50% { opacity: 0.95; transform: scale(1.15); }
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.35); }
+        }
+
+        .shooting-star {
+            position: absolute;
+            width: 110px;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0));
+            border-radius: 999px;
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
+            opacity: 0;
+            transform: rotate(-35deg);
+            animation: shoot 7s linear infinite;
+        }
+
+        @keyframes shoot {
+            0% { transform: translate(0, 0) rotate(-35deg); opacity: 0; }
+            4% { opacity: 1; }
+            18% { transform: translate(-420px, 290px) rotate(-35deg); opacity: 0; }
+            100% { transform: translate(-420px, 290px) rotate(-35deg); opacity: 0; }
         }
 
         .ambient-glow {
             position: fixed;
-            width: 360px;
-            height: 360px;
+            width: 420px;
+            height: 420px;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 70%);
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0) 70%);
             pointer-events: none;
             z-index: 0;
+            animation: pulseGlow 6s ease-in-out infinite alternate;
         }
 
-        .ambient-glow.top-left { top: -100px; left: -100px; }
-        .ambient-glow.bottom-right { bottom: -100px; right: -100px; }
+        .ambient-glow.top-left { top: -120px; left: -120px; }
+        .ambient-glow.bottom-right { bottom: -120px; right: -120px; animation-delay: 2s; }
 
-        /* Glossy Glassmorphic Surfaces */
+        @keyframes pulseGlow {
+            0% { opacity: 0.6; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.1); }
+        }
+
+        /* =========================================================
+           GLOSSY GLASSMORPHIC CARDS WITH SHINING EDGE
+        ========================================================= */
         .glossy-card {
-            background: linear-gradient(155deg, rgba(24, 24, 24, 0.92), rgba(10, 10, 10, 0.96));
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(155deg, rgba(24, 24, 28, 0.88), rgba(7, 7, 9, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 22px;
             box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.12),
-                0 20px 50px rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                0 0 28px rgba(255, 255, 255, 0.04),
+                0 24px 60px rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .glossy-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(
+                115deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.045) 45%,
+                rgba(255, 255, 255, 0.085) 50%,
+                rgba(255, 255, 255, 0.045) 55%,
+                transparent 100%
+            );
+            pointer-events: none;
+            animation: cardShimmer 9s ease-in-out infinite;
+        }
+
+        @keyframes cardShimmer {
+            0%, 60% { left: -120%; }
+            100% { left: 160%; }
         }
 
         .glossy-subcard {
-            background: linear-gradient(145deg, rgba(20, 20, 20, 0.95), rgba(11, 11, 11, 0.98));
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(145deg, rgba(22, 22, 26, 0.92), rgba(10, 10, 12, 0.97));
+            border: 1px solid rgba(255, 255, 255, 0.12);
             border-radius: 16px;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 10px 24px rgba(0, 0, 0, 0.7);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 10px 26px rgba(0, 0, 0, 0.78);
             transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
         }
 
         .glossy-subcard:hover {
-            border-color: rgba(255, 255, 255, 0.2);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 12px 30px rgba(0, 0, 0, 0.9);
+            border-color: rgba(255, 255, 255, 0.34);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 0 22px rgba(255, 255, 255, 0.1), 0 14px 32px rgba(0, 0, 0, 0.92);
+            transform: translateY(-2px);
         }
 
-        /* Glossy Inputs */
+        /* =========================================================
+           GLOSSY INPUTS
+        ========================================================= */
         .glossy-input {
             width: 100%;
             padding: 13px 16px;
-            background: rgba(8, 8, 8, 0.92);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(6, 6, 8, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.16);
             border-radius: 12px;
             color: #ffffff;
             font-size: 14px;
@@ -101,23 +166,88 @@
 
         .glossy-input:focus {
             outline: none;
-            border-color: rgba(255, 255, 255, 0.65);
-            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12), 0 0 18px rgba(255, 255, 255, 0.18);
         }
 
         .glossy-input::placeholder {
-            color: rgba(255, 255, 255, 0.3);
+            color: rgba(255, 255, 255, 0.32);
         }
 
-        /* Boxed Glossy Buttons */
+        /* =========================================================
+           SHINY BUTTONS (HOVER + CLICK FLASH + RIPPLE)
+        ========================================================= */
+        .btn-glossy,
+        .nav-tab,
+        .country-btn {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+        }
+
+        /* Shiny light sweep on hover */
+        .btn-glossy::after,
+        .nav-tab::after,
+        .country-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -130%;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(
+                110deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.25) 45%,
+                rgba(255, 255, 255, 0.65) 50%,
+                rgba(255, 255, 255, 0.25) 55%,
+                transparent 100%
+            );
+            transform: skewX(-18deg);
+            pointer-events: none;
+            transition: none;
+        }
+
+        .btn-glossy:hover:not(:disabled)::after,
+        .nav-tab:hover::after,
+        .country-btn:hover:not(:disabled)::after {
+            left: 140%;
+            transition: left 0.65s ease;
+        }
+
+        /* Click shiny burst ripple */
+        .click-shine-ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.35) 35%, transparent 72%);
+            transform: scale(0);
+            animation: shineRipple 0.65s ease-out forwards;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes shineRipple {
+            0% { transform: scale(0); opacity: 0.95; }
+            100% { transform: scale(3.8); opacity: 0; }
+        }
+
+        .btn-clicked-flash {
+            animation: buttonFlash 0.42s ease;
+        }
+
+        @keyframes buttonFlash {
+            0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.8), 0 0 28px rgba(255, 255, 255, 0.85); filter: brightness(1.3); }
+            100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 20px rgba(0, 0, 0, 0.7); filter: brightness(1); }
+        }
+
         .btn-glossy {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
             padding: 13px 22px;
-            background: linear-gradient(180deg, rgba(42, 42, 42, 0.98) 0%, rgba(22, 22, 22, 0.98) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: linear-gradient(180deg, rgba(50, 50, 56, 0.98) 0%, rgba(20, 20, 24, 0.98) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             border-radius: 12px;
             color: #ffffff;
             font-size: 13px;
@@ -125,34 +255,38 @@
             letter-spacing: 0.06em;
             text-transform: uppercase;
             cursor: pointer;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 6px 16px rgba(0, 0, 0, 0.6);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 6px 18px rgba(0, 0, 0, 0.75);
             transition: all 0.22s ease;
         }
 
         .btn-glossy:hover:not(:disabled) {
-            background: linear-gradient(180deg, rgba(58, 58, 58, 0.98) 0%, rgba(30, 30, 30, 0.98) 100%);
-            border-color: rgba(255, 255, 255, 0.45);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 18px rgba(255, 255, 255, 0.15);
+            background: linear-gradient(180deg, rgba(68, 68, 76, 0.98) 0%, rgba(28, 28, 34, 0.98) 100%);
+            border-color: rgba(255, 255, 255, 0.65);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), 0 0 24px rgba(255, 255, 255, 0.28);
             transform: translateY(-1px);
         }
 
+        .btn-glossy:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
         .btn-glossy:disabled {
-            opacity: 0.38;
+            opacity: 0.36;
             cursor: not-allowed;
             transform: none;
             box-shadow: none;
         }
 
         .btn-primary-white {
-            background: linear-gradient(180deg, #ffffff 0%, #dcdcdc 100%);
-            color: #050505;
+            background: linear-gradient(180deg, #ffffff 0%, #dcdce2 100%);
+            color: #050507;
             border: 1px solid #ffffff;
-            box-shadow: 0 8px 24px rgba(255, 255, 255, 0.18);
+            box-shadow: 0 0 22px rgba(255, 255, 255, 0.26), 0 8px 26px rgba(255, 255, 255, 0.16);
         }
 
         .btn-primary-white:hover:not(:disabled) {
-            background: linear-gradient(180deg, #ffffff 0%, #ededed 100%);
-            box-shadow: 0 0 24px rgba(255, 255, 255, 0.35);
+            background: linear-gradient(180deg, #ffffff 0%, #f1f1f5 100%);
+            box-shadow: 0 0 34px rgba(255, 255, 255, 0.52), 0 0 14px rgba(255, 255, 255, 0.65);
             color: #000000;
         }
 
@@ -164,67 +298,84 @@
             font-weight: 600;
             letter-spacing: 0.08em;
             text-transform: uppercase;
-            color: #a1a1aa;
-            border: 1px solid transparent;
-            background: transparent;
+            color: #b4b4bc;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(255, 255, 255, 0.02);
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.22s ease;
         }
 
         .nav-tab:hover {
             color: #ffffff;
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 16px rgba(255, 255, 255, 0.16);
         }
 
         .nav-tab.active {
             color: #ffffff;
-            background: linear-gradient(180deg, rgba(44, 44, 44, 0.95), rgba(22, 22, 22, 0.98));
-            border-color: rgba(255, 255, 255, 0.32);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 14px rgba(255, 255, 255, 0.1);
+            background: linear-gradient(180deg, rgba(54, 54, 62, 0.95), rgba(20, 20, 25, 0.98));
+            border-color: rgba(255, 255, 255, 0.52);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 0 22px rgba(255, 255, 255, 0.22);
         }
 
         /* Country Boxed Buttons */
         .country-btn {
             padding: 12px 20px;
             border-radius: 12px;
-            background: linear-gradient(160deg, rgba(28, 28, 28, 0.95), rgba(14, 14, 14, 0.98));
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            color: #e4e4e7;
+            background: linear-gradient(160deg, rgba(32, 32, 38, 0.95), rgba(14, 14, 18, 0.98));
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ececf1;
             font-size: 13px;
             font-weight: 600;
             letter-spacing: 0.05em;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: all 0.22s ease;
             display: inline-flex;
             align-items: center;
             gap: 8px;
         }
 
         .country-btn:hover:not(:disabled) {
-            border-color: rgba(255, 255, 255, 0.45);
+            border-color: rgba(255, 255, 255, 0.65);
             color: #ffffff;
+            box-shadow: 0 0 18px rgba(255, 255, 255, 0.22);
             transform: translateY(-1px);
         }
 
         .country-btn.selected {
-            background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 100%);
+            background: linear-gradient(180deg, #ffffff 0%, #d8d8e0 100%);
             color: #09090b;
             border-color: #ffffff;
-            box-shadow: 0 0 18px rgba(255, 255, 255, 0.28);
+            box-shadow: 0 0 28px rgba(255, 255, 255, 0.45);
         }
 
         .country-btn:disabled {
-            background: rgba(12, 12, 12, 0.85);
-            border-color: rgba(255, 255, 255, 0.06);
+            background: rgba(12, 12, 14, 0.85);
+            border-color: rgba(255, 255, 255, 0.07);
             color: rgba(255, 255, 255, 0.3);
             cursor: not-allowed;
+        }
+
+        /* Shining Header Title */
+        .shine-title {
+            background: linear-gradient(110deg, #ffffff 25%, #a1a1aa 45%, #ffffff 55%, #ffffff 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: textShine 4.5s linear infinite;
+            filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.28));
+        }
+
+        @keyframes textShine {
+            to { background-position: 220% center; }
         }
 
         /* Tab Panel Animation */
         .tab-panel {
             display: none;
-            animation: fadeSlide 0.28s ease;
+            animation: fadeSlide 0.3s ease;
         }
 
         .tab-panel.active {
@@ -232,15 +383,15 @@
         }
 
         @keyframes fadeSlide {
-            from { opacity: 0; transform: translateY(8px); }
+            from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         /* Custom scrollbar */
         ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #070707; }
-        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+        ::-webkit-scrollbar-track { background: #050507; }
+        ::-webkit-scrollbar-thumb { background: #32323a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #52525b; }
 
         /* Metallic Silver Logo Styling */
         .mrue-logo-img {
@@ -248,55 +399,54 @@
             width: auto;
             object-fit: contain;
             mix-blend-mode: lighten;
-            filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.25));
+            filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.35));
             transition: transform 0.3s ease, filter 0.3s ease;
         }
         .mrue-logo-img:hover {
-            transform: scale(1.03);
-            filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.4));
+            transform: scale(1.04);
+            filter: drop-shadow(0 0 32px rgba(255, 255, 255, 0.6));
         }
     </style>
 </head>
 <body class="antialiased">
 
-    <!-- Subtle Starfield & Ambient Light -->
+    <!-- Glowing Starfield & Ambient Light -->
     <div class="stars-layer" id="starfield"></div>
     <div class="ambient-glow top-left"></div>
     <div class="ambient-glow bottom-right"></div>
 
     <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-40 border-b border-white/10 bg-black/85 backdrop-blur-xl">
+    <header class="sticky top-0 z-40 border-b border-white/15 bg-black/80 backdrop-blur-xl shadow-[0_6px_30px_rgba(0,0,0,0.85)]">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col items-center justify-center gap-3">
-            <!-- IMPORTANT: Keep '67b3ba5c.jpeg' in the same folder as index.html -->
             <div class="flex flex-col items-center text-center">
                 <img
                     src="67b3ba5c.jpeg"
-                    alt="MRUE Miss Egypt Silver Logo"
+                    alt="MRUE Silver Logo"
                     class="mrue-logo-img mb-1"
                     onerror="this.style.display='none'; document.getElementById('logoFallbackBadge').classList.remove('hidden');"
                 >
-                <div id="logoFallbackBadge" class="hidden w-12 h-12 rounded-2xl bg-gradient-to-br from-white via-zinc-300 to-zinc-600 flex items-center justify-center shadow-[0_0_16px_rgba(255,255,255,0.2)] mb-2">
+                <div id="logoFallbackBadge" class="hidden w-12 h-12 rounded-2xl bg-gradient-to-br from-white via-zinc-200 to-zinc-500 flex items-center justify-center shadow-[0_0_24px_rgba(255,255,255,0.45)] mb-2">
                     <span class="text-black font-extrabold text-lg tracking-tighter">M</span>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-extrabold tracking-[0.2em] text-white leading-none">
+                <h1 class="shine-title text-xl sm:text-2xl font-extrabold tracking-[0.22em] leading-none">
                     MRUE APPLICATION
                 </h1>
-                <p class="text-[10px] tracking-[0.26em] text-zinc-400 uppercase mt-1.5">Official Application &amp; Voting Portal</p>
+                <p class="text-[10px] tracking-[0.28em] text-zinc-400 uppercase mt-1.5">Official Application &amp; Voting Portal</p>
             </div>
 
             <nav class="flex flex-wrap items-center justify-center gap-2 pt-1">
                 <button class="nav-tab active" data-tab="application" onclick="switchTab('application')">APPLICATION</button>
                 <button class="nav-tab" data-tab="votings" onclick="switchTab('votings')">VOTINGS</button>
                 <button class="nav-tab" data-tab="headshots" onclick="switchTab('headshots')">HEADSHOTS</button>
-                <button class="nav-tab opacity-75 hover:opacity-100" data-tab="admin" onclick="switchTab('admin')">ADMIN</button>
+                <button class="nav-tab opacity-85 hover:opacity-100" data-tab="admin" onclick="switchTab('admin')">ADMIN</button>
             </nav>
         </div>
     </header>
 
     <!-- Main Notification Toast / Banner -->
     <div id="toastBanner" class="fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100%-2.5rem)] hidden">
-        <div class="glossy-card p-4 border-white/25 flex items-start gap-3 shadow-2xl">
-            <div id="toastDot" class="w-2.5 h-2.5 rounded-full bg-white mt-1.5 shrink-0"></div>
+        <div class="glossy-card p-4 border-white/30 flex items-start gap-3 shadow-2xl">
+            <div id="toastDot" class="w-2.5 h-2.5 rounded-full bg-white mt-1.5 shrink-0 shadow-[0_0_10px_#ffffff]"></div>
             <div class="flex-1 min-w-0">
                 <p id="toastTitle" class="text-xs font-bold uppercase tracking-wider text-white"></p>
                 <p id="toastMessage" class="text-xs text-zinc-300 mt-0.5 leading-relaxed"></p>
@@ -308,19 +458,17 @@
     <!-- Main Container -->
     <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
 
-        <!-- ========================================================= -->
-        <!-- 1. APPLICATION TAB                                        -->
-        <!-- ========================================================= -->
+        <!-- 1. APPLICATION TAB -->
         <section id="tab-application" class="tab-panel active">
             <div class="max-w-3xl mx-auto glossy-card p-6 sm:p-10">
                 <div class="border-b border-white/10 pb-6 mb-8">
-                    <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400 mb-2">Step 01 • Official Entry</span>
-                    <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Candidate Application Form</h2>
+                    <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-300 mb-2">✦ Step 01 • Official Entry</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight drop-shadow-[0_0_10px_rgba(255,255,255,0.18)]">Candidate Application Form</h2>
                     <p class="text-sm text-zinc-400 mt-2">Complete all required fields accurately. Each country can only be claimed once.</p>
                 </div>
 
                 <!-- Inline Confirmation Banner -->
-                <div id="appSuccessBanner" class="hidden mb-6 p-4 rounded-xl bg-white/10 border border-white/25 text-sm text-white flex items-center justify-between gap-4">
+                <div id="appSuccessBanner" class="hidden mb-6 p-4 rounded-xl bg-white/10 border border-white/30 text-sm text-white flex items-center justify-between gap-4 shadow-[0_0_20px_rgba(255,255,255,0.12)]">
                     <div>
                         <p class="font-semibold tracking-wide">Application Submitted Successfully</p>
                         <p id="appSuccessDetail" class="text-xs text-zinc-300 mt-0.5"></p>
@@ -329,7 +477,6 @@
                 </div>
 
                 <form id="applicationForm" onsubmit="handleApplicationSubmit(event)" class="space-y-7">
-                    <!-- Account Details -->
                     <div>
                         <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-4">Account Details</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -348,19 +495,15 @@
                         </div>
                     </div>
 
-                    <!-- Country Selection -->
                     <div>
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400">Country Name</p>
                             <span id="selectedCountryBadge" class="text-xs text-zinc-300">Selected: <strong class="text-white">—</strong></span>
                         </div>
-                        <div id="countryButtonsContainer" class="flex flex-wrap gap-3">
-                            <!-- Dynamically rendered -->
-                        </div>
+                        <div id="countryButtonsContainer" class="flex flex-wrap gap-3"></div>
                         <p id="countryErrorText" class="hidden text-xs text-red-400 mt-2">Please select an available country before submitting.</p>
                     </div>
 
-                    <!-- Profile Info -->
                     <div>
                         <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-400 mb-4">Profile Information</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -374,9 +517,8 @@
                             </div>
                         </div>
 
-                        <!-- Live File Preview -->
-                        <div id="appImagePreviewWrap" class="hidden mt-4 p-3 rounded-xl border border-white/10 bg-black/50 flex items-center gap-4">
-                            <img id="appImagePreview" src="" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-white/20">
+                        <div id="appImagePreviewWrap" class="hidden mt-4 p-3 rounded-xl border border-white/15 bg-black/55 flex items-center gap-4">
+                            <img id="appImagePreview" src="" alt="Preview" class="w-16 h-16 rounded-xl object-cover border border-white/25 shadow-[0_0_12px_rgba(255,255,255,0.2)]">
                             <div>
                                 <p class="text-xs font-semibold text-white">Picture Ready</p>
                                 <p id="appImageFileName" class="text-[11px] text-zinc-400 truncate max-w-[220px]"></p>
@@ -391,19 +533,16 @@
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- 2. VOTINGS TAB                                            -->
-        <!-- ========================================================= -->
+        <!-- 2. VOTINGS TAB -->
         <section id="tab-votings" class="tab-panel">
             <div class="glossy-card p-6 sm:p-10">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 border-b border-white/10 pb-6 mb-8">
                     <div>
-                        <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400 mb-2">Live Poll</span>
+                        <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-300 mb-2">✦ Live Poll</span>
                         <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Official Votings</h2>
                         <p class="text-sm text-zinc-400 mt-1">You can vote <strong class="text-white">once</strong> per hour. Every published headshot appears automatically below.</p>
                     </div>
 
-                    <!-- Countdown Boxes -->
                     <div class="flex flex-col sm:flex-row gap-3 shrink-0">
                         <div class="glossy-subcard px-4 py-3 min-w-[200px]">
                             <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-400">Voting Closes In</p>
@@ -416,51 +555,40 @@
                     </div>
                 </div>
 
-                <!-- Voting Candidates Grid -->
-                <div id="votingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <!-- Dynamically rendered -->
-                </div>
+                <div id="votingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
                 <div id="votingEmptyState" class="hidden text-center py-16">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400 text-xl mb-4">✦</div>
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-white text-xl mb-4 shadow-[0_0_18px_rgba(255,255,255,0.18)]">✦</div>
                     <p class="text-zinc-300 font-medium">No candidates published for voting yet.</p>
                     <p class="text-xs text-zinc-500 mt-1">Candidates appear here automatically once their headshot is uploaded by the admin.</p>
                 </div>
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- 3. HEADSHOTS TAB                                          -->
-        <!-- ========================================================= -->
+        <!-- 3. HEADSHOTS TAB -->
         <section id="tab-headshots" class="tab-panel">
             <div class="glossy-card p-6 sm:p-10">
                 <div class="border-b border-white/10 pb-6 mb-8">
-                    <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-400 mb-2">Official Gallery</span>
+                    <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-300 mb-2">✦ Official Gallery</span>
                     <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Official Headshots</h2>
                     <p class="text-sm text-zinc-400 mt-1">Published official headshots with country representation and RP name.</p>
                 </div>
 
-                <div id="headshotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <!-- Dynamically rendered -->
-                </div>
+                <div id="headshotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
 
                 <div id="headshotsEmptyState" class="hidden text-center py-16">
-                    <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-zinc-400 text-xl mb-4">◈</div>
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-white text-xl mb-4 shadow-[0_0_18px_rgba(255,255,255,0.18)]">◈</div>
                     <p class="text-zinc-300 font-medium">No headshots uploaded yet.</p>
                     <p class="text-xs text-zinc-500 mt-1">Only the admin can upload official headshots.</p>
                 </div>
             </div>
         </section>
 
-        <!-- ========================================================= -->
-        <!-- 4. ADMIN TAB (Private)                                    -->
-        <!-- ========================================================= -->
+        <!-- 4. ADMIN TAB -->
         <section id="tab-admin" class="tab-panel">
-
-            <!-- Admin Login / Sign Up Gate -->
             <div id="adminLoginView" class="max-w-md mx-auto glossy-card p-8 sm:p-10 mt-6">
                 <div class="text-center mb-8">
-                    <div class="w-12 h-12 mx-auto rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mb-4">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-white/10 border border-white/25 flex items-center justify-center mb-4 shadow-[0_0_20px_rgba(255,255,255,0.2)]">
                         <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                         </svg>
@@ -469,7 +597,6 @@
                     <p class="text-xs text-zinc-400 mt-1.5">Authorized administrator credentials required.</p>
                 </div>
 
-                <!-- Mode Toggle -->
                 <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/70 border border-white/10 mb-6">
                     <button type="button" id="authModeLogin" onclick="setAdminAuthMode('login')" class="py-2 rounded-lg text-xs font-semibold uppercase tracking-wider bg-white text-black transition">Sign In</button>
                     <button type="button" id="authModeSignup" onclick="setAdminAuthMode('signup')" class="py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-white transition">Admin Sign Up</button>
@@ -491,9 +618,7 @@
                 </form>
             </div>
 
-            <!-- Authenticated Admin Dashboard -->
             <div id="adminDashboardView" class="hidden space-y-8">
-                <!-- Header -->
                 <div class="glossy-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-400 mb-1">● Live Cloud Sync</span>
@@ -506,9 +631,7 @@
                     </div>
                 </div>
 
-                <!-- Controls Grid: Add Country + Voting Settings -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- ADD COUNTRY -->
                     <div class="glossy-card p-6 sm:p-8">
                         <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-4">Add Country Option</h3>
                         <p class="text-xs text-zinc-400 mb-4">Add a single country or comma-separated list (e.g. <span class="text-zinc-200">JAPAN, KOREA, BRAZIL</span>).</p>
@@ -519,13 +642,10 @@
 
                         <div class="mt-6">
                             <p class="text-[10px] uppercase tracking-[0.18em] text-zinc-500 mb-3">Current Countries</p>
-                            <div id="adminCountriesList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-                                <!-- Dynamically rendered -->
-                            </div>
+                            <div id="adminCountriesList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
                         </div>
                     </div>
 
-                    <!-- VOTING SETTINGS -->
                     <div class="glossy-card p-6 sm:p-8 flex flex-col justify-between">
                         <div>
                             <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-4">Voting Settings</h3>
@@ -543,19 +663,16 @@
                     </div>
                 </div>
 
-                <!-- ALL APPLICATION DATA (Organized by Number) -->
                 <div class="glossy-card p-6 sm:p-8">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-6">
                         <div>
                             <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">All Application Data — Organized by Number</h3>
                             <p class="text-xs text-zinc-400 mt-1">Click <strong>UPLOAD HEADSHOT</strong> to publish an applicant to both the HEADSHOTS gallery and the VOTINGS tab.</p>
                         </div>
-                        <span id="adminApplicantCountBadge" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-white">0 Applicants</span>
+                        <span id="adminApplicantCountBadge" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 border border-white/20 text-white">0 Applicants</span>
                     </div>
 
-                    <div id="adminApplicantsList" class="space-y-5">
-                        <!-- Dynamically rendered -->
-                    </div>
+                    <div id="adminApplicantsList" class="space-y-5"></div>
 
                     <div id="adminApplicantsEmpty" class="hidden text-center py-12 text-zinc-400 text-sm">
                         No applications submitted yet.
@@ -565,8 +682,8 @@
         </section>
     </main>
 
-    <footer class="relative z-10 border-t border-white/10 mt-16 py-6 text-center text-[11px] tracking-[0.14em] text-zinc-500 uppercase">
-        MRUE APPLICATION • Official Portal
+    <footer class="relative z-10 border-t border-white/10 mt-16 py-6 text-center text-[11px] tracking-[0.16em] text-zinc-500 uppercase">
+        ✦ MRUE APPLICATION • Official Portal ✦
     </footer>
 
     <script>
@@ -602,10 +719,11 @@
         let realtimeChannel = null;
 
         /* =========================================================
-           INITIALIZATION & REALTIME SYNC
+           INITIALIZATION & SHINY CLICK EFFECT
         ========================================================= */
         async function initApp() {
             generateStarfield();
+            bindShinyClickEffects();
             bindFilePreview();
             startTimers();
 
@@ -620,21 +738,56 @@
 
         function generateStarfield() {
             const container = document.getElementById('starfield');
-            const starCount = 48;
+            const starCount = 85;
             for (let i = 0; i < starCount; i++) {
                 const star = document.createElement('div');
-                star.className = 'star';
-                const size = Math.random() > 0.8 ? 2.5 : (Math.random() > 0.4 ? 1.5 : 1);
+                const isBright = Math.random() > 0.72;
+                star.className = 'star' + (isBright ? ' bright' : '');
+                const size = isBright ? (2.2 + Math.random() * 1.4) : (1 + Math.random() * 1.4);
                 star.style.width = `${size}px`;
                 star.style.height = `${size}px`;
                 star.style.top = `${Math.random() * 100}%`;
                 star.style.left = `${Math.random() * 100}%`;
-                star.style.animationDelay = `${(Math.random() * 3).toFixed(2)}s`;
-                star.style.animationDuration = `${(2.5 + Math.random() * 2.5).toFixed(2)}s`;
+                star.style.animationDelay = `${(Math.random() * 3.5).toFixed(2)}s`;
+                star.style.animationDuration = `${(2.2 + Math.random() * 2.8).toFixed(2)}s`;
                 container.appendChild(star);
+            }
+
+            for (let j = 0; j < 2; j++) {
+                const meteor = document.createElement('div');
+                meteor.className = 'shooting-star';
+                meteor.style.top = `${10 + j * 32}%`;
+                meteor.style.left = `${78 + j * 14}%`;
+                meteor.style.animationDelay = `${j * 3.8}s`;
+                container.appendChild(meteor);
             }
         }
 
+        function bindShinyClickEffects() {
+            document.addEventListener('click', (e) => {
+                const btn = e.target.closest('.btn-glossy, .nav-tab, .country-btn');
+                if (!btn || btn.disabled) return;
+
+                const rect = btn.getBoundingClientRect();
+                const size = Math.max(rect.width, rect.height);
+                const ripple = document.createElement('span');
+                ripple.className = 'click-shine-ripple';
+                ripple.style.width = `${size}px`;
+                ripple.style.height = `${size}px`;
+                ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+                ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+                btn.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 680);
+
+                btn.classList.remove('btn-clicked-flash');
+                void btn.offsetWidth;
+                btn.classList.add('btn-clicked-flash');
+            });
+        }
+
+        /* =========================================================
+           SUPABASE SYNC & REALTIME
+        ========================================================= */
         async function syncAllFromSupabase(notify = false) {
             if (!sb) {
                 showToast('Supabase Missing', 'Supabase JS client failed to load.', 'error');
@@ -753,9 +906,9 @@
             document.getElementById('toastMessage').textContent = message;
 
             dot.className = 'w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ' + (
-                type === 'success' ? 'bg-emerald-400' :
-                type === 'error' ? 'bg-red-400' :
-                'bg-white'
+                type === 'success' ? 'bg-emerald-400 shadow-[0_0_10px_#34d399]' :
+                type === 'error' ? 'bg-red-400 shadow-[0_0_10px_#f87171]' :
+                'bg-white shadow-[0_0_10px_#ffffff]'
             );
 
             banner.classList.remove('hidden');
@@ -966,7 +1119,7 @@
                     <div class="relative aspect-[4/5] bg-black overflow-hidden">
                         <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
                         <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/95 via-black/40 to-transparent"></div>
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/75 border border-white/20 text-white backdrop-blur-md">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/75 border border-white/25 text-white backdrop-blur-md">
                             ${escapeHtml(app.country)}
                         </span>
                     </div>
@@ -1013,10 +1166,10 @@
                 card.innerHTML = `
                     <div class="relative aspect-[4/5] bg-black overflow-hidden">
                         <img src="${escapeHtml(app.headshotUrl || app.pictureUrl)}" alt="${escapeHtml(app.rpName)}" class="w-full h-full object-cover">
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/75 border border-white/20 text-white backdrop-blur-md">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider bg-black/75 border border-white/25 text-white backdrop-blur-md">
                             ${escapeHtml(app.country)}
                         </span>
-                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-black shadow">
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white text-black shadow-[0_0_12px_rgba(255,255,255,0.45)]">
                             ${app.votes} ${app.votes === 1 ? 'VOTE' : 'VOTES'}
                         </span>
                     </div>
@@ -1185,9 +1338,7 @@
         function showAdminDashboard(show) {
             document.getElementById('adminLoginView').classList.toggle('hidden', show);
             document.getElementById('adminDashboardView').classList.toggle('hidden', !show);
-            if (show) {
-                renderAdminPanel();
-            }
+            if (show) renderAdminPanel();
         }
 
         function adminLogout() {
@@ -1302,8 +1453,8 @@
                         </span>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        ${c.takenBy ? `<button type="button" onclick="releaseCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-[10px] text-zinc-200">Release</button>` : ''}
-                        <button type="button" onclick="removeCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/30 text-[10px] text-red-300">Remove</button>
+                        ${c.takenBy ? `<button type="button" onclick="releaseCountry('${escapeJs(c.name)}')" class="btn-glossy px-2 py-1 text-[10px]">Release</button>` : ''}
+                        <button type="button" onclick="removeCountry('${escapeJs(c.name)}')" class="px-2 py-1 rounded bg-red-500/15 hover:bg-red-500/30 text-[10px] text-red-300 transition">Remove</button>
                     </div>
                 `;
                 cList.appendChild(row);
