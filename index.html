@@ -279,7 +279,7 @@
                     <div>
                         <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.2em] text-zinc-300 mb-2">✦ Live Poll</span>
                         <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Official Votings</h2>
-                        <p class="text-sm text-zinc-400 mt-1">Cooldown: <strong id="voteCooldownLabel" class="text-white">50 minutes</strong> per free vote. You can also use redeemed votes via <strong>Input Vote</strong> (max 500 per submit).</p>
+                        <p class="text-sm text-zinc-400 mt-1">Cooldown: <strong id="voteCooldownLabel" class="text-white">50 minutes</strong> per free vote. Input vote max: <strong>20 per submit</strong> (20/hr cap).</p>
                     </div>
                     <div class="flex flex-wrap gap-3 shrink-0">
                         <div class="glossy-subcard px-4 py-3 min-w-[155px]">
@@ -447,10 +447,11 @@
                             <p class="text-xs text-zinc-400 mt-1">Makikita rito kung sino (voter key), kanino, at ilang boto ang binagsak per category.</p>
                         </div>
                         <div class="flex flex-wrap gap-2">
-                            <select id="adminLogCategoryFilter" onchange="renderAdminVoteLogs()" class="glossy-input py-2 px-3 text-xs w-auto">
+                            <select id="adminLogCategoryFilter" onchange="loadVoteLogs()" class="glossy-input py-2 px-3 text-xs w-auto">
                                 <option value="ALL">ALL CATEGORIES</option>
                             </select>
                             <button type="button" onclick="loadVoteLogs()" class="btn-glossy text-xs px-4 py-2">Refresh Logs</button>
+                            <button type="button" onclick="exportVoteLogsCsv()" class="btn-glossy text-xs px-4 py-2">Export CSV</button>
                         </div>
                     </div>
                     <div id="adminTopDroppersBox" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
@@ -553,7 +554,7 @@
         const SUPABASE_URL = 'https://zyhgfbtxxivhasguixpy.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_52s2qAhTmWoXHZBpW5mQPw_EplTWNgi';
         const HEADSHOTS_BUCKET = 'mrue-headshots';
-        const MAX_INPUT_VOTE_QTY = 500;
+        const MAX_INPUT_VOTE_QTY = 20;
         const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
         const STORAGE_KEYS = {
@@ -590,6 +591,9 @@
         let adminAuthMode = 'login';
         let toastTimer = null;
         let realtimeChannel = null;
+        let memoryVoterKey = '';
+        let voteSubmitLock = false;
+        let lastVoteClickAt = 0;
 
         function getCategoryVotes(category, app) {
             const normCat = String(category || '').toUpperCase();
@@ -605,14 +609,35 @@
         }
 
         function getDeviceKey() {
-            let key = localStorage.getItem(STORAGE_KEYS.REDEEM_DEVICE_KEY);
-            if (!key) { key = 'dev_' + Math.random().toString(36).slice(2) + '_' + Date.now().toString(36); localStorage.setItem(STORAGE_KEYS.REDEEM_DEVICE_KEY, key); }
-            return key;
+            if (memoryVoterKey && memoryVoterKey.length >= 8) return memoryVoterKey;
+            let key = '';
+            try { key = (localStorage.getItem(STORAGE_KEYS.REDEEM_DEVICE_KEY) || '').trim(); } catch (_) { key = ''; }
+            if (!key || key.length < 8) {
+                try { key = (sessionStorage.getItem(STORAGE_KEYS.REDEEM_DEVICE_KEY) || '').trim(); } catch (_) { key = ''; }
+            }
+            if (!key || key.length < 8) {
+                const rand = (window.crypto && crypto.randomUUID)
+                    ? crypto.randomUUID().replace(/-/g, '')
+                    : (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+                key = `dev_${rand}_${Date.now().toString(36)}`;
+            }
+            memoryVoterKey = key.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 120);
+            try { localStorage.setItem(STORAGE_KEYS.REDEEM_DEVICE_KEY, memoryVoterKey); } catch (_) {}
+            try { sessionStorage.setItem(STORAGE_KEYS.REDEEM_DEVICE_KEY, memoryVoterKey); } catch (_) {}
+            return memoryVoterKey;
         }
 
         function shortKey(k) {
             const s = String(k || 'anon');
             return s.length <= 10 ? s : `${s.slice(0, 6)}…${s.slice(-4)}`;
+        }
+
+        function isHumanClick(e) {
+            if (!e || e.isTrusted !== true) return false;
+            const now = Date.now();
+            if (now - lastVoteClickAt < 1200) return false;
+            lastVoteClickAt = now;
+            return true;
         }
 
         function getVoteBalance() { return Math.max(0, parseInt(localStorage.getItem(STORAGE_KEYS.VOTE_BALANCE) || '0', 10) || 0); }
@@ -855,14 +880,31 @@
 
         async function loadVoteLogs() {
             if (!sb) return;
-            const { data, error } = await sb
-                .from('vote_logs')
-                .select('*')
-                .order('created_at', { ascending: false })
-                .limit(200);
-            if (error) return;
+            const selectEl = document.getElementById('adminLogCategoryFilter');
+            const filterCat = selectEl?.value || 'ALL';
+            const { data, error } = await sb.rpc('get_vote_history_admin', {
+                input_category: filterCat,
+                input_limit: 500
+            });
+            if (error) {
+                showToast('Logs Error', error.message, 'error');
+                return;
+            }
             voteLogs = data || [];
             renderAdminVoteLogs();
+        }
+
+        function exportVoteLogsCsv() {
+            if (!voteLogs.length) return showToast('No Logs', 'Nothing to export.', 'info');
+            const headers = ['created_at', 'category_name', 'applicant_number', 'rp_name', 'country', 'vote_qty', 'vote_type', 'voter_key', 'voter_label'];
+            const rows = voteLogs.map(r => headers.map(h => `"${String(r[h] ?? '').replace(/"/g, '""')}"`).join(','));
+            const blob = new Blob([headers.join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mrue-vote-logs-${Date.now()}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
         }
 
         function renderAdminVoteLogs() {
@@ -884,7 +926,6 @@
 
             emptyEl.classList.toggle('hidden', filtered.length > 0);
 
-            // Top droppers summary per voter_key
             const totalsByKey = new Map();
             filtered.forEach(row => {
                 const k = String(row.voter_key || 'anon');
@@ -906,8 +947,11 @@
             const appById = new Map(applications.map(a => [String(a.id), a]));
             listEl.innerHTML = filtered.map(log => {
                 const app = appById.get(String(log.application_id));
-                const targetLabel = app ? `#${app.number} ${app.rpName} (${app.country})` : String(log.application_id || '—');
-                const senderLabel = log.voter_label ? `${log.voter_label} (${shortKey(log.voter_key)})` : `Key: ${shortKey(log.voter_key)}`;
+                const rp = app?.rpName || log.rp_name || 'Unknown Candidate';
+                const num = app?.number ?? log.applicant_number ?? '—';
+                const country = app?.country || log.country || '—';
+                const targetLabel = `#${num} ${rp} (${country})`;
+                const senderLabel = log.voter_label ? `${log.voter_label} • ${shortKey(log.voter_key)}` : `Voter: ${shortKey(log.voter_key)}`;
                 const when = log.created_at ? new Date(log.created_at).toLocaleString() : '—';
                 return `
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-3 rounded-xl bg-black/60 border border-white/10 text-xs">
@@ -1187,10 +1231,10 @@
                                 <p class="text-[10px] uppercase tracking-[0.2em] text-zinc-500">${escapeHtml(activeVotingCategory)}</p>
                                 <h3 class="text-base font-bold text-white mt-0.5">${escapeHtml(app.rpName)}</h3>
                             </div>
-                            <button type="button" onclick="castCategoryVote('${escapeJs(app.id)}', 1, true)" class="btn-glossy btn-primary-white w-full text-xs py-2.5" ${(closed || cooldownRem > 0) ? 'disabled' : ''}>${freeBtnLabel}</button>
+                            <button type="button" onclick="castCategoryVote('${escapeJs(app.id)}', 1, true, event)" class="btn-glossy btn-primary-white w-full text-xs py-2.5" ${(closed || cooldownRem > 0) ? 'disabled' : ''}>${freeBtnLabel}</button>
                             <div class="flex gap-2">
-                                <input type="number" id="inputVote_${escapeHtml(app.id)}" min="1" max="${Math.min(Math.max(balance, 1), MAX_INPUT_VOTE_QTY)}" placeholder="Input vote" class="glossy-input py-2 px-3 text-xs flex-1">
-                                <button type="button" onclick="castCategoryInputVotes('${escapeJs(app.id)}')" class="btn-glossy text-xs px-3 py-2 shrink-0" ${(closed || balance <= 0) ? 'disabled' : ''}>VOTE</button>
+                                <input type="number" id="inputVote_${escapeHtml(app.id)}" min="1" max="${Math.min(Math.max(balance, 1), MAX_INPUT_VOTE_QTY)}" placeholder="Input vote (max 20)" class="glossy-input py-2 px-3 text-xs flex-1">
+                                <button type="button" onclick="castCategoryInputVotes('${escapeJs(app.id)}', event)" class="btn-glossy text-xs px-3 py-2 shrink-0" ${(closed || balance <= 0) ? 'disabled' : ''}>VOTE</button>
                             </div>
                         </div>
                     </div>
@@ -1198,8 +1242,13 @@
             }).join('');
         }
 
-        async function castCategoryVote(appId, qty, isFree) {
+        async function castCategoryVote(appId, qty, isFree, ev = null) {
             if (!sb || isVotingClosed()) return false;
+            if (ev && !isHumanClick(ev)) {
+                showToast('Blocked', 'Slow down / automated click detected.', 'error');
+                return false;
+            }
+            if (voteSubmitLock) return false;
             if (isFree && getRemainingCooldownMs() > 0) return false;
             const app = applications.find(a => String(a.id) === String(appId));
             if (!app) return false;
@@ -1207,13 +1256,14 @@
             const cleanQty = isFree ? 1 : Math.min(MAX_INPUT_VOTE_QTY, Math.max(1, parseInt(qty, 10) || 0));
             if (!cleanQty) return false;
 
+            voteSubmitLock = true;
             try {
                 const { error } = await sb.rpc('increment_category_vote_secure', {
                     input_category: activeVotingCategory,
                     app_id: app.id,
                     vote_qty: cleanQty,
                     is_free_vote: Boolean(isFree),
-                    voter_key: getDeviceKey(),
+                    p_voter_key: getDeviceKey(),
                     cooldown_minutes: voteCooldownMinutes,
                     voter_label: null
                 });
@@ -1225,17 +1275,19 @@
             } catch (err) {
                 showToast('Vote Failed', err.message, 'error');
                 return false;
+            } finally {
+                setTimeout(() => { voteSubmitLock = false; }, 1200);
             }
         }
 
-        async function castCategoryInputVotes(appId) {
+        async function castCategoryInputVotes(appId, ev = null) {
             const input = document.getElementById(`inputVote_${appId}`);
             const qty = parseInt(input?.value || '0', 10);
             const balance = getVoteBalance();
             if (!qty || qty <= 0) return showToast('Invalid', 'Enter a vote number > 0.', 'error');
             if (qty > MAX_INPUT_VOTE_QTY) return showToast('Limit Reached', `Max ${MAX_INPUT_VOTE_QTY} votes per submit.`, 'error');
             if (qty > balance) return showToast('Not Enough Votes', `You only have ${balance} votes.`, 'error');
-            const ok = await castCategoryVote(appId, qty, false);
+            const ok = await castCategoryVote(appId, qty, false, ev);
             if (ok) {
                 setVoteBalance(balance - qty);
                 input.value = '';
