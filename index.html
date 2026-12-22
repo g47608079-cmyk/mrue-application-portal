@@ -385,22 +385,22 @@
                         </svg>
                     </div>
                     <h2 class="text-2xl font-bold text-white tracking-tight">Private Access</h2>
-                    <p class="text-xs text-zinc-400 mt-1.5">Authorized administrator credentials required.</p>
+                    <p class="text-xs text-zinc-400 mt-1.5">Fixed admin login saved in Supabase, or request part-admin access.</p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/70 border border-white/10 mb-6">
                     <button type="button" id="authModeLogin" onclick="setAdminAuthMode('login')" class="py-2 rounded-lg text-xs font-semibold uppercase tracking-wider bg-white text-black transition">Sign In</button>
-                    <button type="button" id="authModeSignup" onclick="setAdminAuthMode('signup')" class="py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-white transition">Admin Sign Up</button>
+                    <button type="button" id="authModeRequest" onclick="setAdminAuthMode('request')" class="py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-white transition">Request Access</button>
                 </div>
 
                 <form id="adminAuthForm" onsubmit="handleAdminAuth(event)" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-medium text-zinc-300 mb-1.5">ADMIN EMAIL</label>
+                        <label class="block text-xs font-medium text-zinc-300 mb-1.5">EMAIL</label>
                         <input type="email" id="adminEmailInput" class="glossy-input" placeholder="Enter email address" required autocomplete="off">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-zinc-300 mb-1.5">PASSCODE / PASSWORD</label>
-                        <input type="password" id="adminPassInput" class="glossy-input" placeholder="Enter passcode" required autocomplete="off">
+                        <label class="block text-xs font-medium text-zinc-300 mb-1.5">PASSWORD</label>
+                        <input type="password" id="adminPassInput" class="glossy-input" placeholder="Enter password" required autocomplete="off">
                     </div>
                     <p id="adminAuthError" class="hidden text-xs text-red-400"></p>
                     <button type="submit" id="adminAuthSubmitBtn" class="btn-glossy btn-primary-white w-full py-3.5 mt-2">Access Admin Panel</button>
@@ -412,12 +412,25 @@
                     <div>
                         <span class="inline-block text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-400 mb-1">● Live Cloud Sync</span>
                         <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Admin Control Panel</h2>
-                        <p class="text-xs text-zinc-400 mt-1">Manage portal logo, redeem codes, countries, voting schedule, and headshots.</p>
+                        <p class="text-xs text-zinc-400 mt-1">Logged in as <strong id="adminCurrentEmail" class="text-white">—</strong></p>
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button type="button" onclick="syncAllFromSupabase(true)" class="btn-glossy text-xs px-4 py-2.5">Refresh</button>
                         <button type="button" onclick="adminLogout()" class="btn-glossy text-xs px-5 py-2.5">Logout</button>
                     </div>
+                </div>
+
+                <!-- ADMIN ACCESS REQUESTS -->
+                <div class="glossy-card p-6 sm:p-8 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white">Admin Access Requests</h3>
+                            <p class="text-xs text-zinc-400">Accept or reject emails requesting part-admin access.</p>
+                        </div>
+                        <button type="button" onclick="loadAdminRequests()" class="btn-glossy text-xs px-4 py-2">Refresh Requests</button>
+                    </div>
+                    <div id="adminRequestsList" class="space-y-2"></div>
+                    <p id="adminRequestsEmpty" class="hidden text-xs text-zinc-500">No pending admin requests.</p>
                 </div>
 
                 <!-- SET LOGO -->
@@ -469,7 +482,7 @@
                     <div class="glossy-card p-6 sm:p-8 flex flex-col justify-between">
                         <div>
                             <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-white mb-4">Voting Settings</h3>
-                            <label class="block text-xs font-medium text-zinc-300 mb-2">CLOSE DATE & TIME</label>
+                            <label class="block text-xs font-medium text-zinc-300 mb-2">CLOSE DATE &amp; TIME</label>
                             <input type="datetime-local" id="votingCloseTimeInput" class="glossy-input">
                             <button type="button" onclick="saveVotingCloseTime()" class="btn-glossy btn-primary-white w-full mt-4">SAVE VOTING CLOSE TIME</button>
                         </div>
@@ -512,12 +525,12 @@
             REDEEM_DEVICE_KEY: 'mrue_redeem_device_key_v1',
             REDEEM_HISTORY: 'mrue_redeem_history_v1',
             ADMIN_SESSION: 'mrue_admin_session_v1',
-            ADMIN_PASS: 'mrue_admin_pass_v1',
+            ADMIN_EMAIL: 'mrue_admin_email_v1',
             PORTAL_LOGO: 'mrue_portal_logo_url_v1'
         };
 
         const AUTHORIZED_ADMIN_EMAIL = 'g47608079@gmail.com';
-        const VOTE_COOLDOWN_MS = 50 * 60 * 1000; // 50 minutes
+        const VOTE_COOLDOWN_MS = 50 * 60 * 1000;
 
         let countries = [];
         let applications = [];
@@ -530,6 +543,12 @@
         let adminAuthMode = 'login';
         let toastTimer = null;
         let realtimeChannel = null;
+
+        async function sha256Hex(text) {
+            const enc = new TextEncoder().encode(String(text));
+            const buf = await crypto.subtle.digest('SHA-256', enc);
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
 
         function getDeviceKey() {
             let key = localStorage.getItem(STORAGE_KEYS.REDEEM_DEVICE_KEY);
@@ -570,6 +589,8 @@
             if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') {
                 document.getElementById('adminLoginView').classList.add('hidden');
                 document.getElementById('adminDashboardView').classList.remove('hidden');
+                document.getElementById('adminCurrentEmail').textContent = localStorage.getItem(STORAGE_KEYS.ADMIN_EMAIL) || AUTHORIZED_ADMIN_EMAIL;
+                loadAdminRequests();
             }
 
             await syncAllFromSupabase(false);
@@ -720,6 +741,7 @@
 
                 renderAll();
                 updateTimers();
+                if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') loadAdminRequests();
                 if (notify) showToast('Synced', 'Latest data loaded from Supabase.', 'success');
             } catch (err) {
                 showToast('Sync Error', err.message, 'error');
@@ -734,6 +756,9 @@
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'applications' }, () => syncAllFromSupabase(false))
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_settings' }, () => syncAllFromSupabase(false))
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'redeem_codes' }, () => syncAllFromSupabase(false))
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'admin_requests' }, () => {
+                    if (localStorage.getItem(STORAGE_KEYS.ADMIN_SESSION) === 'true') loadAdminRequests();
+                })
                 .subscribe();
         }
 
@@ -1090,46 +1115,148 @@
         function setAdminAuthMode(mode) {
             adminAuthMode = mode;
             const loginBtn = document.getElementById('authModeLogin');
-            const signupBtn = document.getElementById('authModeSignup');
+            const reqBtn = document.getElementById('authModeRequest');
             const submitBtn = document.getElementById('adminAuthSubmitBtn');
             document.getElementById('adminAuthError').classList.add('hidden');
+
             if (mode === 'login') {
-                loginBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase bg-white text-black transition';
-                signupBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase text-zinc-400 hover:text-white transition';
+                loginBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider bg-white text-black transition';
+                reqBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-white transition';
                 submitBtn.textContent = 'Access Admin Panel';
             } else {
-                signupBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase bg-white text-black transition';
-                loginBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase text-zinc-400 hover:text-white transition';
-                submitBtn.textContent = 'Create Admin Passcode';
+                reqBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider bg-white text-black transition';
+                loginBtn.className = 'py-2 rounded-lg text-xs font-semibold uppercase tracking-wider text-zinc-400 hover:text-white transition';
+                submitBtn.textContent = 'Send Admin Request';
             }
         }
 
-        function handleAdminAuth(e) {
+        async function handleAdminAuth(e) {
             e.preventDefault();
+            if (!sb) return;
+
             const email = document.getElementById('adminEmailInput').value.trim().toLowerCase();
             const pass = document.getElementById('adminPassInput').value.trim();
             const errEl = document.getElementById('adminAuthError');
+            const btn = document.getElementById('adminAuthSubmitBtn');
             errEl.classList.add('hidden');
-            if (email !== AUTHORIZED_ADMIN_EMAIL) { errEl.textContent = 'Access denied.'; return errEl.classList.remove('hidden'); }
-            if (adminAuthMode === 'signup') {
-                if (pass.length < 4) { errEl.textContent = 'Passcode must be at least 4 characters.'; return errEl.classList.remove('hidden'); }
-                localStorage.setItem(STORAGE_KEYS.ADMIN_PASS, pass);
-            } else {
-                const storedPass = localStorage.getItem(STORAGE_KEYS.ADMIN_PASS);
-                if (storedPass && pass !== storedPass) { errEl.textContent = 'Incorrect passcode.'; return errEl.classList.remove('hidden'); }
+
+            const pwHash = await sha256Hex(pass);
+            btn.disabled = true;
+
+            try {
+                if (adminAuthMode === 'request') {
+                    const { error } = await sb.rpc('request_admin_access', {
+                        input_email: email,
+                        input_password_hash: pwHash,
+                        input_note: 'Requested via MRUE Admin Login'
+                    });
+                    if (error) throw error;
+
+                    const subject = encodeURIComponent('MRUE Admin Access Request');
+                    const body = encodeURIComponent(`Please review admin access request for: ${email}`);
+                    window.open(`mailto:${AUTHORIZED_ADMIN_EMAIL}?subject=${subject}&body=${body}`, '_blank');
+
+                    document.getElementById('adminAuthForm').reset();
+                    showToast('Request Sent', 'Waiting for owner approval in the Admin Panel.', 'success');
+                } else {
+                    const { data, error } = await sb.rpc('verify_admin_login', {
+                        input_email: email,
+                        input_password_hash: pwHash
+                    });
+                    if (error) throw error;
+
+                    const row = Array.isArray(data) ? data[0] : data;
+                    if (!row?.authorized) {
+                        errEl.textContent = 'Invalid email or password, or request not yet approved.';
+                        errEl.classList.remove('hidden');
+                        return;
+                    }
+
+                    localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
+                    localStorage.setItem(STORAGE_KEYS.ADMIN_EMAIL, row.email);
+                    document.getElementById('adminCurrentEmail').textContent = row.email;
+                    document.getElementById('adminAuthForm').reset();
+                    showAdminDashboard(true);
+                    await loadAdminRequests();
+                    showToast('Signed In', `Logged in as ${row.email} (${row.role}).`, 'success');
+                }
+            } catch (err) {
+                errEl.textContent = err.message || 'Authentication failed.';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
             }
-            localStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, 'true');
-            showAdminDashboard(true);
-            document.getElementById('adminAuthForm').reset();
+        }
+
+        async function loadAdminRequests() {
+            if (!sb) return;
+            const list = document.getElementById('adminRequestsList');
+            const empty = document.getElementById('adminRequestsEmpty');
+            if (!list || !empty) return;
+
+            try {
+                const { data, error } = await sb
+                    .from('admin_requests')
+                    .select('id, requester_email, status, created_at')
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+
+                const rows = data || [];
+                empty.classList.toggle('hidden', rows.length > 0);
+                list.innerHTML = rows.map(r => {
+                    const isPending = r.status === 'pending';
+                    const badgeClass =
+                        r.status === 'approved' ? 'bg-emerald-500/20 text-emerald-300' :
+                        r.status === 'rejected' ? 'bg-red-500/20 text-red-300' :
+                        'bg-amber-500/20 text-amber-300';
+
+                    return `
+                        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-black/60 border border-white/10 text-xs">
+                            <div class="min-w-0">
+                                <p class="font-bold text-white break-all">${escapeHtml(r.requester_email)}</p>
+                                <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold uppercase ${badgeClass}">${escapeHtml(r.status)}</span>
+                            </div>
+                            ${isPending ? `
+                                <div class="flex gap-2 shrink-0">
+                                    <button type="button" onclick="reviewAdminRequest('${escapeJs(r.id)}', 'approved')" class="btn-glossy btn-primary-white text-[11px] px-3 py-1.5">Accept</button>
+                                    <button type="button" onclick="reviewAdminRequest('${escapeJs(r.id)}', 'rejected')" class="px-3 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/35 text-red-300 text-[11px] font-semibold uppercase">Reject</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                showToast('Requests Error', err.message || 'Could not load admin requests.', 'error');
+            }
+        }
+
+        async function reviewAdminRequest(reqId, decision) {
+            if (!sb) return;
+            try {
+                const { error } = await sb.rpc('review_admin_request', { req_id: reqId, decision });
+                if (error) throw error;
+                showToast('Updated', `Request ${decision}.`, 'success');
+                await loadAdminRequests();
+            } catch (err) {
+                showToast('Error', err.message, 'error');
+            }
         }
 
         function showAdminDashboard(show) {
             document.getElementById('adminLoginView').classList.toggle('hidden', show);
             document.getElementById('adminDashboardView').classList.toggle('hidden', !show);
-            if (show) renderAdminPanel();
+            if (show) {
+                document.getElementById('adminCurrentEmail').textContent = localStorage.getItem(STORAGE_KEYS.ADMIN_EMAIL) || AUTHORIZED_ADMIN_EMAIL;
+                renderAdminPanel();
+                loadAdminRequests();
+            }
         }
 
-        function adminLogout() { localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION); showAdminDashboard(false); }
+        function adminLogout() {
+            localStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION);
+            localStorage.removeItem(STORAGE_KEYS.ADMIN_EMAIL);
+            showAdminDashboard(false);
+        }
 
         async function addCountries() {
             if (!sb) return;
